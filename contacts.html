@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Контакты — Лепесток 24</title>
+  <meta name="description" content="Свяжитесь с цветочной мастерской Лепесток 24: задайте вопрос или уточните детали заказа.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:site_name" content="Лепесток 24">
+  <meta property="og:title" content="Контакты — Лепесток 24">
+  <meta property="og:description" content="Задайте вопрос или уточните детали заказа.">
+  <meta property="og:image" content="img/og-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body data-page="contacts">
+  <div id="site-header"></div>
+
+  <main id="main">
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <span class="eyebrow">Контакты</span>
+          <h1>Свяжитесь с нами</h1>
+          <p class="lead">Задайте вопрос или уточните детали заказа, и мы ответим вам.</p>
+        </div>
+
+        <p class="note">Телефон, адрес и часы работы будут добавлены после получения данных от мастерской.</p>
+      </div>
+    </section>
+
+    <section class="section section--white">
+      <div class="container">
+        <div class="section__head">
+          <h2>Напишите нам</h2>
+        </div>
+
+        <form class="form" data-form="contacts" novalidate>
+          <div class="field">
+            <label for="c-name">Ваше имя</label>
+            <input id="c-name" name="name" type="text" autocomplete="name" data-rule="required|minlength:2">
+            <span class="field__error" aria-live="polite"></span>
+          </div>
+
+          <div class="field">
+            <label for="c-phone">Телефон</label>
+            <input id="c-phone" name="phone" type="tel" autocomplete="tel" placeholder="+7 900 000-00-00" data-rule="required|phone">
+            <span class="field__error" aria-live="polite"></span>
+          </div>
+
+          <div class="field">
+            <label for="c-email">Электронная почта</label>
+            <input id="c-email" name="email" type="email" autocomplete="email" data-rule="email">
+            <span class="field__error" aria-live="polite"></span>
+          </div>
+
+          <div class="field">
+            <label for="c-message">Сообщение</label>
+            <textarea id="c-message" name="message" data-rule="required|minlength:10"></textarea>
+            <span class="field__error" aria-live="polite"></span>
+          </div>
+
+          <div class="field field--check">
+            <input id="c-consent" name="consent" type="checkbox" data-rule="required">
+            <label for="c-consent">Я согласен на обработку персональных данных. <a href="privacy.html">Политика конфиденциальности</a></label>
+            <span class="field__error" aria-live="polite"></span>
+          </div>
+
+          <div class="form__status" role="status" hidden></div>
+          <button class="btn" type="submit">Отправить сообщение</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="js/main.js"></script>
+  <script src="js/form.js"></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+/* ==========================================================
+   Лепесток 24 — адаптивность (mobile first)
+   Проверяемые ширины: 375, 768, 1280 px
+   ========================================================== */
+
+@media (min-width: 768px) {
+  h1 { font-size: 3.25rem; }
+  h2 { font-size: 2.5rem; }
+
+  .container {
+    padding: 0 var(--space-4);
+  }
+
+  .section {
+    padding: var(--space-6) 0;
+  }
+
+  .hero__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .hero__media {
+    min-height: 420px;
+  }
+
+  .grid--2,
+  .grid--3,
+  .grid--4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .steps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .site-footer__grid {
+    grid-template-columns: 2fr 1fr 1fr;
+  }
+}
+
+@media (min-width: 1024px) {
+  .nav__toggle {
+    display: none;
+  }
+
+  .nav__list,
+  .nav__list.is-open {
+    display: flex;
+    position: static;
+    padding: 0;
+    gap: var(--space-1);
+    border: 0;
+    background: transparent;
+  }
+
+  .builder {
+    grid-template-columns: 2fr 1fr;
+    align-items: start;
+  }
+
+  .summary {
+    position: sticky;
+    top: 96px;
+  }
+}
+
+@media (min-width: 1200px) {
+  h1 { font-size: 3.75rem; }
+
+  .grid--3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .grid--4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .btn {
+    transition: none;
+  }
+}

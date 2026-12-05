@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Доставка — Лепесток 24</title>
+  <meta name="description" content="Доставка и самовывоз заказов цветочной мастерской Лепесток 24. Оставьте заявку, и мы уточним условия.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:site_name" content="Лепесток 24">
+  <meta property="og:title" content="Доставка — Лепесток 24">
+  <meta property="og:description" content="Доставка и самовывоз заказов. Оставьте заявку, и мы уточним условия.">
+  <meta property="og:image" content="img/og-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body data-page="delivery">
+  <div id="site-header"></div>
+
+  <main id="main">
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <span class="eyebrow">Доставка</span>
+          <h1>Доставка и самовывоз</h1>
+          <p class="lead">Оставьте заявку, и мы согласуем с вами способ получения, дату и время.</p>
+        </div>
+
+        <p class="note">Зоны, сроки и стоимость доставки будут добавлены после согласования условий с мастерской.</p>
+      </div>
+    </section>
+
+    <section class="section section--white">
+      <div class="container">
+        <div class="section__head">
+          <h2>Заявка на получение заказа</h2>
+        </div>
+
+        <form class="form" data-form="delivery" novalidate>
+          <div class="field">
+            <label for="d-method">Способ получения</label>
+            <select id="delivery-method" name="method" data-rule="required">
+              <option value="">Выберите способ</option>
+              <option value="delivery">Доставка</option>
+              <option value="pickup">Самовывоз</option>
+            </select>
+            <span class="field__error" aria-live="polite"></span>
+          </div>
+
+          <div class="field" id="delivery-address-field" hidden>
+            <label for="delivery-address">Адрес доставки</label>
+            <input id="delivery-address" name="address" type="text" autocomplete="street-address">
+            <span class="field__error" aria-live="polite"></span>
+          </div>
+
+          <div class="field">
+            <label for="delivery-date">Желаемая дата</label>
+            <input id="delivery-date" name="date" type="date" data-rule="required">
+            <span class="field__error" aria-live="polite"></span>
+          </div>
+
+          <div class="field">
+            <label for="d-name">Ваше имя</label>
+            <input id="d-name" name="name" type="text" autocomplete="name" data-rule="required|minlength:2">
+            <span class="field__error" aria-live="polite"></span>
+          </div>
+
+          <div class="field">
+            <label for="d-phone">Телефон</label>
+            <input id="d-phone" name="phone" type="tel" autocomplete="tel" placeholder="+7 900 000-00-00" data-rule="required|phone">
+            <span class="field__error" aria-live="polite"></span>
+          </div>
+
+          <div class="field field--check">
+            <input id="d-consent" name="consent" type="checkbox" data-rule="required">
+            <label for="d-consent">Я согласен на обработку персональных данных. <a href="privacy.html">Политика конфиденциальности</a></label>
+            <span class="field__error" aria-live="polite"></span>
+          </div>
+
+          <div class="form__status" role="status" hidden></div>
+          <button class="btn" type="submit">Отправить заявку</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="js/main.js"></script>
+  <script src="js/delivery.js"></script>
+  <script src="js/form.js"></script>
+</body>
+</html>
