@@ -44,11 +44,11 @@
 
     listHost.innerHTML = items.map(function (p) {
       return '<article class="card">' +
-        '<div class="card__media" role="img" aria-label="Место для фотографии: ' + p.title + '"></div>' +
+        '<div class="media media--arch media--placeholder" role="img" aria-label="Место для фотографии: ' + p.title + '"></div>' +
         '<div class="card__body">' +
           '<h3 class="card__title">' + p.title + '</h3>' +
           '<p class="card__text">' + p.text + '</p>' +
-          '<a class="btn btn--ghost" href="contacts.html">Уточнить заказ</a>' +
+          '<a class="link-arrow" href="contacts.html">Уточнить заказ</a>' +
         '</div>' +
       '</article>';
     }).join('');

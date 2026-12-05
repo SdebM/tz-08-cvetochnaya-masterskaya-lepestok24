@@ -1,36 +1,38 @@
 /* ==========================================================
    Лепесток 24 — адаптивность (mobile first)
-   Проверяемые ширины: 375, 768, 1280 px
+   Брейкпоинты: 768, 1024 и 1280 px.
+   Проверяемые ширины: 375, 768 и 1280 px.
+   Здесь только то, что меняется с шириной экрана.
    ========================================================== */
 
+/* ---------- от 768 px ---------- */
 @media (min-width: 768px) {
-  h1 { font-size: 3.25rem; }
-  h2 { font-size: 2.5rem; }
-
-  .container {
-    padding: 0 var(--space-4);
+  :root {
+    --gutter: 2rem;
+    --grid-gap: var(--space-6);
   }
 
-  .section {
-    padding: var(--space-6) 0;
-  }
-
-  .hero__grid {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .hero__media {
-    min-height: 420px;
+  /* Перенос слов в заголовках нужен только на узких экранах */
+  h1,
+  h2,
+  h3,
+  h4 {
+    hyphens: manual;
   }
 
   .grid--2,
   .grid--3,
   .grid--4 {
-    grid-template-columns: repeat(2, 1fr);
+    --cols: 2;
+  }
+
+  .split {
+    --split-cols: repeat(2, minmax(0, 1fr));
+    gap: var(--space-8);
   }
 
   .steps {
-    grid-template-columns: repeat(2, 1fr);
+    --cols: 2;
   }
 
   .site-footer__grid {
@@ -38,7 +40,25 @@
   }
 }
 
+/* ---------- от 1024 px ---------- */
 @media (min-width: 1024px) {
+  :root {
+    --header-h: 88px;
+  }
+
+  .grid--3 {
+    --cols: 3;
+  }
+
+  .grid--4 {
+    --cols: 4;
+  }
+
+  .steps {
+    --cols: 3;
+  }
+
+  /* Меню: горизонтальный ряд вместо выпадающей панели */
   .nav__toggle {
     display: none;
   }
@@ -49,39 +69,40 @@
     position: static;
     padding: 0;
     gap: var(--space-1);
-    border: 0;
     background: transparent;
+    border: 0;
+    box-shadow: none;
   }
 
-  .builder {
-    grid-template-columns: 2fr 1fr;
+  .nav__link {
+    padding: 0 var(--space-4);
+    font-size: 0.9375rem;
+  }
+
+  .nav__link::after {
+    inset-inline: var(--space-4);
+  }
+
+  /* Главная: текст шире, чем медиа */
+  .split--hero {
+    --split-cols: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  /* Конструктор: форма и сводка */
+  .split--builder {
+    --split-cols: minmax(0, 2fr) minmax(0, 1fr);
     align-items: start;
   }
 
-  .summary {
+  .split--builder .summary {
     position: sticky;
-    top: 96px;
+    top: calc(var(--header-h) + var(--space-5));
   }
 }
 
-@media (min-width: 1200px) {
-  h1 { font-size: 3.75rem; }
-
-  .grid--3 {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .grid--4 {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  .btn {
-    transition: none;
+/* ---------- от 1280 px ---------- */
+@media (min-width: 1280px) {
+  :root {
+    --gutter: 3rem;
   }
 }

@@ -1,7 +1,8 @@
 /* ==========================================================
    Лепесток 24 — общие компоненты: шапка, меню, подвал
    Единый источник разметки: страницы содержат только
-   контейнеры #site-header и #site-footer.
+   контейнеры #site-header и #site-footer, а активный пункт
+   определяется по атрибуту data-page у <body>.
    ========================================================== */
 (function () {
   'use strict';
@@ -15,17 +16,25 @@
     { href: 'contacts.html', label: 'Контакты', page: 'contacts' }
   ];
 
+  var INFO_ITEMS = [
+    { href: 'privacy.html', label: 'Политика конфиденциальности', page: 'privacy' }
+  ];
+
+  var DESKTOP_QUERY = '(min-width: 1024px)';
   var currentPage = document.body.getAttribute('data-page') || '';
+
+  /* Список ссылок с отметкой текущей страницы (шапка и подвал). */
+  function renderLinks(items, linkClass) {
+    return items.map(function (item) {
+      var current = item.page === currentPage ? ' aria-current="page"' : '';
+      var cls = linkClass ? ' class="' + linkClass + '"' : '';
+      return '<li><a' + cls + ' href="' + item.href + '"' + current + '>' + item.label + '</a></li>';
+    }).join('');
+  }
 
   function renderHeader() {
     var host = document.getElementById('site-header');
     if (!host) return;
-
-    var links = NAV_ITEMS.map(function (item) {
-      var current = item.page === currentPage ? ' aria-current="page"' : '';
-      return '<li><a class="nav__link" href="' + item.href + '"' + current + '>' +
-        item.label + '</a></li>';
-    }).join('');
 
     host.innerHTML =
       '<a class="skip-link" href="#main">Перейти к содержимому</a>' +
@@ -33,8 +42,10 @@
         '<div class="container site-header__inner">' +
           '<a class="logo" href="index.html" aria-label="Лепесток 24 — на главную">Лепесток <span>24</span></a>' +
           '<nav aria-label="Основное меню">' +
-            '<button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-list">Меню</button>' +
-            '<ul class="nav__list" id="nav-list">' + links + '</ul>' +
+            '<button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-list">' +
+              '<span class="nav__toggle-icon" aria-hidden="true"></span>Меню' +
+            '</button>' +
+            '<ul class="nav__list" id="nav-list">' + renderLinks(NAV_ITEMS, 'nav__link') + '</ul>' +
           '</nav>' +
         '</div>' +
       '</header>';
@@ -42,17 +53,24 @@
     var toggle = host.querySelector('.nav__toggle');
     var list = host.querySelector('.nav__list');
 
-    toggle.addEventListener('click', function () {
-      var open = list.classList.toggle('is-open');
+    function setOpen(open) {
+      list.classList.toggle('is-open', open);
       toggle.setAttribute('aria-expanded', String(open));
+    }
+
+    toggle.addEventListener('click', function () {
+      setOpen(!list.classList.contains('is-open'));
     });
 
     document.addEventListener('keydown', function (event) {
       if (event.key === 'Escape' && list.classList.contains('is-open')) {
-        list.classList.remove('is-open');
-        toggle.setAttribute('aria-expanded', 'false');
+        setOpen(false);
         toggle.focus();
       }
+    });
+
+    window.matchMedia(DESKTOP_QUERY).addEventListener('change', function (event) {
+      if (event.matches) setOpen(false);
     });
   }
 
@@ -60,26 +78,22 @@
     var host = document.getElementById('site-footer');
     if (!host) return;
 
-    var links = NAV_ITEMS.map(function (item) {
-      return '<li><a href="' + item.href + '">' + item.label + '</a></li>';
-    }).join('');
-
     host.innerHTML =
-      '<footer class="site-footer">' +
+      '<footer class="site-footer on-dark">' +
         '<div class="container">' +
           '<div class="site-footer__grid">' +
             '<div>' +
-              '<p class="site-footer__title">Лепесток 24</p>' +
+              '<p class="site-footer__title">Лепесток <span>24</span></p>' +
               '<p>Цветочная мастерская. Букеты и композиции для ваших событий.</p>' +
             '</div>' +
-            '<nav aria-label="Меню в подвале">' +
-              '<ul class="footer-nav">' + links + '</ul>' +
+            '<nav aria-labelledby="footer-nav-title">' +
+              '<h2 class="site-footer__heading" id="footer-nav-title">Разделы</h2>' +
+              '<ul class="footer-nav">' + renderLinks(NAV_ITEMS) + '</ul>' +
             '</nav>' +
-            '<div>' +
-              '<ul class="footer-nav">' +
-                '<li><a href="privacy.html">Политика конфиденциальности</a></li>' +
-              '</ul>' +
-            '</div>' +
+            '<nav aria-labelledby="footer-info-title">' +
+              '<h2 class="site-footer__heading" id="footer-info-title">Информация</h2>' +
+              '<ul class="footer-nav">' + renderLinks(INFO_ITEMS) + '</ul>' +
+            '</nav>' +
           '</div>' +
           '<p class="site-footer__copy">© ' + new Date().getFullYear() + ' Лепесток 24. Все права защищены.</p>' +
         '</div>' +

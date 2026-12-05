@@ -25,15 +25,17 @@
   <div id="site-header"></div>
 
   <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow">Конструктор</span>
+        <h1>Соберите свой букет</h1>
+        <p class="lead">Выберите параметры, и мы подготовим заказ с учётом ваших пожеланий. Стоимость уточняется после получения заявки.</p>
+      </div>
+    </section>
+
     <section class="section">
       <div class="container">
-        <div class="section__head">
-          <span class="eyebrow">Конструктор</span>
-          <h1>Соберите свой букет</h1>
-          <p class="lead">Выберите параметры, и мы подготовим заказ с учётом ваших пожеланий. Стоимость уточняется после получения заявки.</p>
-        </div>
-
-        <div class="builder">
+        <div class="split split--builder">
           <form class="form" id="builder-form" data-form="builder" novalidate>
             <div class="field">
               <label for="b-size">Размер букета</label>
@@ -86,7 +88,8 @@
 
             <div class="field field--check">
               <input id="b-consent" name="consent" type="checkbox" data-rule="required">
-              <label for="b-consent">Я согласен на обработку персональных данных. <a href="privacy.html">Политика конфиденциальности</a></label>
+              <label for="b-consent">Я согласен на обработку персональных данных</label>
+              <a class="field__link" href="privacy.html">Политика конфиденциальности</a>
               <span class="field__error" aria-live="polite"></span>
             </div>
 
@@ -94,7 +97,7 @@
             <button class="btn" type="submit">Оставить заявку</button>
           </form>
 
-          <aside class="summary" aria-labelledby="summary-title">
+          <aside class="panel summary" aria-labelledby="summary-title">
             <h2 id="summary-title">Ваш выбор</h2>
             <dl id="builder-summary"></dl>
           </aside>
