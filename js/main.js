@@ -20,6 +20,17 @@
     { href: 'privacy.html', label: 'Политика конфиденциальности', page: 'privacy' }
   ];
 
+  /* Контакты мастерской — единственное место, где они задаются.
+     Пустые значения не выводятся; блок «Контакты» в подвале
+     появится, как только будет заполнено хотя бы одно поле.
+     Данные нужно внести из полного ТЗ. */
+  var CONTACTS = {
+    phone: '',
+    email: '',
+    address: '',
+    hours: ''
+  };
+
   var DESKTOP_QUERY = '(min-width: 1024px)';
   var currentPage = document.body.getAttribute('data-page') || '';
 
@@ -30,6 +41,31 @@
       var cls = linkClass ? ' class="' + linkClass + '"' : '';
       return '<li><a' + cls + ' href="' + item.href + '"' + current + '>' + item.label + '</a></li>';
     }).join('');
+  }
+
+  /* Блок контактов для подвала; пустая строка, если данных нет. */
+  function renderContacts() {
+    var rows = [];
+
+    if (CONTACTS.phone) {
+      rows.push('<li><a href="tel:' + CONTACTS.phone.replace(/[^\d+]/g, '') + '">' + CONTACTS.phone + '</a></li>');
+    }
+    if (CONTACTS.email) {
+      rows.push('<li><a href="mailto:' + CONTACTS.email + '">' + CONTACTS.email + '</a></li>');
+    }
+    if (CONTACTS.address) {
+      rows.push('<li class="footer-nav__text">' + CONTACTS.address + '</li>');
+    }
+    if (CONTACTS.hours) {
+      rows.push('<li class="footer-nav__text">' + CONTACTS.hours + '</li>');
+    }
+
+    if (!rows.length) return '';
+
+    return '<div>' +
+      '<h2 class="site-footer__heading">Контакты</h2>' +
+      '<ul class="footer-nav">' + rows.join('') + '</ul>' +
+    '</div>';
   }
 
   function renderHeader() {
@@ -78,10 +114,12 @@
     var host = document.getElementById('site-footer');
     if (!host) return;
 
+    var contacts = renderContacts();
+
     host.innerHTML =
       '<footer class="site-footer on-dark">' +
         '<div class="container">' +
-          '<div class="site-footer__grid">' +
+          '<div class="site-footer__grid' + (contacts ? ' site-footer__grid--contacts' : '') + '">' +
             '<div>' +
               '<p class="site-footer__title">Лепесток <span>24</span></p>' +
               '<p>Цветочная мастерская. Букеты и композиции для ваших событий.</p>' +
@@ -94,6 +132,7 @@
               '<h2 class="site-footer__heading" id="footer-info-title">Информация</h2>' +
               '<ul class="footer-nav">' + renderLinks(INFO_ITEMS) + '</ul>' +
             '</nav>' +
+            contacts +
           '</div>' +
           '<p class="site-footer__copy">© ' + new Date().getFullYear() + ' Лепесток 24. Все права защищены.</p>' +
         '</div>' +

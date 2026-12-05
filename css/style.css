@@ -292,6 +292,20 @@ ol {
   margin-bottom: var(--space-7);
 }
 
+/* Заголовок секции со ссылкой справа (например, «Весь каталог») */
+.section__head--split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-6);
+  max-width: none;
+}
+
+.section__head--split > div {
+  max-width: 40rem;
+}
+
 /* Сетка колонок. Число колонок задаётся модификатором и
    меняется по брейкпоинтам в responsive.css через --cols. */
 .grid {

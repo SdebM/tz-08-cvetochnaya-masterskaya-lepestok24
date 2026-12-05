@@ -8,27 +8,32 @@
 (function () {
   'use strict';
 
+  /* Категории совпадают с блоком «Категории» на главной странице:
+     ссылки вида catalog.html?category=mama открывают нужный раздел. */
   var CATEGORIES = [
     { id: 'all', label: 'Все' },
-    { id: 'bouquets', label: 'Букеты' },
-    { id: 'compositions', label: 'Композиции' },
-    { id: 'plants', label: 'Растения' }
+    { id: 'mama', label: 'Маме' },
+    { id: 'mono', label: 'Моно' },
+    { id: 'author', label: 'Авторские' },
+    { id: 'baskets', label: 'Корзины' }
   ];
 
   var PRODUCTS = [
-    { id: 1, category: 'bouquets', title: 'Букет из роз', text: 'Состав и стоимость уточняются.' },
-    { id: 2, category: 'bouquets', title: 'Букет из пионов', text: 'Состав и стоимость уточняются.' },
-    { id: 3, category: 'bouquets', title: 'Букет из тюльпанов', text: 'Состав и стоимость уточняются.' },
-    { id: 4, category: 'compositions', title: 'Композиция в коробке', text: 'Состав и стоимость уточняются.' },
-    { id: 5, category: 'compositions', title: 'Композиция в корзине', text: 'Состав и стоимость уточняются.' },
-    { id: 6, category: 'plants', title: 'Растение в горшке', text: 'Вид и стоимость уточняются.' }
+    { id: 1, category: 'mama', title: 'Позиция каталога 1', text: 'Состав и стоимость уточняются.' },
+    { id: 2, category: 'mama', title: 'Позиция каталога 2', text: 'Состав и стоимость уточняются.' },
+    { id: 3, category: 'mono', title: 'Позиция каталога 3', text: 'Состав и стоимость уточняются.' },
+    { id: 4, category: 'mono', title: 'Позиция каталога 4', text: 'Состав и стоимость уточняются.' },
+    { id: 5, category: 'author', title: 'Позиция каталога 5', text: 'Состав и стоимость уточняются.' },
+    { id: 6, category: 'baskets', title: 'Позиция каталога 6', text: 'Состав и стоимость уточняются.' }
   ];
 
   var filtersHost = document.getElementById('catalog-filters');
   var listHost = document.getElementById('catalog-list');
   if (!filtersHost || !listHost) return;
 
-  var active = 'all';
+  /* Начальная категория берётся из адреса; неизвестное значение — «Все». */
+  var requested = new URLSearchParams(location.search).get('category');
+  var active = CATEGORIES.some(function (cat) { return cat.id === requested; }) ? requested : 'all';
 
   function renderFilters() {
     filtersHost.innerHTML = CATEGORIES.map(function (cat) {

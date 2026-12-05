@@ -288,6 +288,7 @@
 
 /* ---------- 3. Карточки и панели ---------- */
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
@@ -311,6 +312,46 @@
   flex: 1;
   margin: 0;
   color: var(--color-text-muted);
+}
+
+/* Категория над названием */
+.card__meta {
+  margin: 0;
+  font-size: var(--fs-caps);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.card__price {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* Ссылка растягивается на всю карточку: нажимается вся карточка,
+   а для чтения с экрана остаётся одна ссылка с понятным названием */
+.card__link {
+  align-self: flex-start;
+  margin-top: var(--space-2);
+}
+
+.card__link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.card__link:focus-visible {
+  outline: none;
+}
+
+.card__link:focus-visible::before {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 6px;
 }
 
 .card .media > img {
@@ -545,6 +586,11 @@ fieldset.field {
   list-style: none;
 }
 
+/* Вертикальный список: остаётся в одну колонку на любой ширине */
+.steps.steps--list {
+  --cols: 1;
+}
+
 .steps li {
   counter-increment: step;
   padding-top: var(--space-5);
@@ -698,6 +744,10 @@ fieldset.field {
 
 .footer-nav a[aria-current="page"] {
   color: var(--color-sage);
+}
+
+.footer-nav__text {
+  padding-block: var(--space-2);
 }
 
 .site-footer__copy {

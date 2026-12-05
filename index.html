@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Лепесток 24 — цветочная мастерская</title>
-  <meta name="description" content="Лепесток 24 — цветочная мастерская. Выберите букет в каталоге или соберите собственный и оставьте заявку на сайте.">
+  <meta name="description" content="Лепесток 24 — цветочная мастерская. Букеты для мамы, моно-букеты, авторские букеты и корзины. Выберите букет в каталоге и оформите заказ.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:site_name" content="Лепесток 24">
   <meta property="og:title" content="Лепесток 24 — цветочная мастерская">
-  <meta property="og:description" content="Выберите букет в каталоге или соберите собственный и оставьте заявку на сайте.">
+  <meta property="og:description" content="Букеты для мамы, моно-букеты, авторские букеты и корзины. Выберите букет в каталоге и оформите заказ.">
   <meta property="og:image" content="img/og-cover.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -22,86 +22,177 @@
   <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body data-page="home">
+  <!-- 1. Шапка и меню (js/main.js) -->
   <div id="site-header"></div>
 
   <main id="main">
-    <section class="hero">
+    <!-- 2. Первый экран -->
+    <section class="hero" aria-labelledby="hero-title">
       <div class="container split split--hero">
         <div>
           <span class="eyebrow">Цветочная мастерская</span>
-          <h1>Цветы для важных событий и <em>повседневных радостей</em></h1>
-          <p class="lead">Выберите готовый букет в каталоге или соберите собственный. Мы подготовим заказ с учётом ваших пожеланий.</p>
+          <h1 id="hero-title">Цветы для важных событий и <em>повседневных радостей</em></h1>
+          <p class="lead">Лепесток 24 — цветочная мастерская. Выберите готовый букет в каталоге, и мы подготовим заказ с учётом ваших пожеланий.</p>
           <div class="btn-row">
-            <a class="btn" href="catalog.html">Смотреть каталог</a>
-            <a class="btn btn--ghost" href="builder.html">Собрать букет</a>
+            <a class="btn" href="catalog.html">Выбрать букет</a>
           </div>
         </div>
         <div class="frame hero__media">
-          <div class="media media--arch media--placeholder" role="img" aria-label="Место для главной фотографии мастерской"></div>
+          <!-- Фото: img/hero-bouquet.jpg. Замена блока описана в docs/architecture.md, раздел «Фотографии». -->
+          <div class="media media--arch media--placeholder" role="img" aria-label="Место для фотографии букета на первом экране"></div>
         </div>
       </div>
     </section>
 
-    <section class="section section--alt">
+    <!-- 3. Категории -->
+    <section class="section" id="categories" aria-labelledby="categories-title">
       <div class="container">
         <div class="section__head">
-          <span class="eyebrow">Каталог</span>
-          <h2>Что вы можете заказать</h2>
+          <span class="eyebrow">Категории</span>
+          <h2 id="categories-title">Выберите <em>категорию</em></h2>
         </div>
+
+        <div class="grid grid--4">
+          <article class="card">
+            <div class="media media--arch media--placeholder" role="img" aria-label="Место для фотографии категории «Маме»"></div>
+            <div class="card__body">
+              <h3 class="card__title">Маме</h3>
+              <p class="card__price">Букеты от 2&nbsp;900&nbsp;₽</p>
+              <a class="link-arrow card__link" href="catalog.html?category=mama">Смотреть<span class="visually-hidden"> категорию «Маме»</span></a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="media media--arch media--placeholder" role="img" aria-label="Место для фотографии категории «Моно»"></div>
+            <div class="card__body">
+              <h3 class="card__title">Моно</h3>
+              <p class="card__price">Букеты от 1&nbsp;900&nbsp;₽</p>
+              <a class="link-arrow card__link" href="catalog.html?category=mono">Смотреть<span class="visually-hidden"> категорию «Моно»</span></a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="media media--arch media--placeholder" role="img" aria-label="Место для фотографии категории «Авторские»"></div>
+            <div class="card__body">
+              <h3 class="card__title">Авторские</h3>
+              <p class="card__price">Букеты от 4&nbsp;500&nbsp;₽</p>
+              <a class="link-arrow card__link" href="catalog.html?category=author">Смотреть<span class="visually-hidden"> категорию «Авторские»</span></a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="media media--arch media--placeholder" role="img" aria-label="Место для фотографии категории «Корзины»"></div>
+            <div class="card__body">
+              <h3 class="card__title">Корзины</h3>
+              <p class="card__price">Букеты от 5&nbsp;900&nbsp;₽</p>
+              <a class="link-arrow card__link" href="catalog.html?category=baskets">Смотреть<span class="visually-hidden"> категорию «Корзины»</span></a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Хиты недели.
+         Названия временные, индивидуальные цены и составы не указаны.
+         Цена на карточке — минимальная цена категории, к которой относится букет. -->
+    <section class="section section--alt" id="hits" aria-labelledby="hits-title">
+      <div class="container">
+        <div class="section__head section__head--split">
+          <div>
+            <span class="eyebrow">Подборка</span>
+            <h2 id="hits-title">Хиты <em>недели</em></h2>
+          </div>
+          <a class="link-arrow" href="catalog.html">Весь каталог</a>
+        </div>
+
         <div class="grid grid--3">
           <article class="card">
-            <div class="media media--arch media--placeholder" role="img" aria-label="Место для фотографии букетов"></div>
+            <div class="media media--portrait media--placeholder" role="img" aria-label="Место для фотографии: Букет недели 1"></div>
             <div class="card__body">
-              <h3 class="card__title">Букеты</h3>
-              <p class="card__text">Готовые букеты для любого повода.</p>
-              <a class="link-arrow" href="catalog.html">Перейти</a>
+              <p class="card__meta">Маме</p>
+              <h3 class="card__title">Букет недели 1</h3>
+              <p class="card__price">от 2&nbsp;900&nbsp;₽</p>
+              <a class="link-arrow card__link" href="catalog.html?category=mama">Смотреть в каталоге<span class="visually-hidden">: Букет недели 1</span></a>
             </div>
           </article>
+
           <article class="card">
-            <div class="media media--arch media--placeholder" role="img" aria-label="Место для фотографии композиций"></div>
+            <div class="media media--portrait media--placeholder" role="img" aria-label="Место для фотографии: Букет недели 2"></div>
             <div class="card__body">
-              <h3 class="card__title">Композиции</h3>
-              <p class="card__text">Цветочные композиции в коробках и корзинах.</p>
-              <a class="link-arrow" href="catalog.html">Перейти</a>
+              <p class="card__meta">Маме</p>
+              <h3 class="card__title">Букет недели 2</h3>
+              <p class="card__price">от 2&nbsp;900&nbsp;₽</p>
+              <a class="link-arrow card__link" href="catalog.html?category=mama">Смотреть в каталоге<span class="visually-hidden">: Букет недели 2</span></a>
             </div>
           </article>
+
           <article class="card">
-            <div class="media media--arch media--placeholder" role="img" aria-label="Место для фотографии растений"></div>
+            <div class="media media--portrait media--placeholder" role="img" aria-label="Место для фотографии: Букет недели 3"></div>
             <div class="card__body">
-              <h3 class="card__title">Растения</h3>
-              <p class="card__text">Растения в горшках для дома и в подарок.</p>
-              <a class="link-arrow" href="catalog.html">Перейти</a>
+              <p class="card__meta">Моно</p>
+              <h3 class="card__title">Букет недели 3</h3>
+              <p class="card__price">от 1&nbsp;900&nbsp;₽</p>
+              <a class="link-arrow card__link" href="catalog.html?category=mono">Смотреть в каталоге<span class="visually-hidden">: Букет недели 3</span></a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="media media--portrait media--placeholder" role="img" aria-label="Место для фотографии: Букет недели 4"></div>
+            <div class="card__body">
+              <p class="card__meta">Моно</p>
+              <h3 class="card__title">Букет недели 4</h3>
+              <p class="card__price">от 1&nbsp;900&nbsp;₽</p>
+              <a class="link-arrow card__link" href="catalog.html?category=mono">Смотреть в каталоге<span class="visually-hidden">: Букет недели 4</span></a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="media media--portrait media--placeholder" role="img" aria-label="Место для фотографии: Букет недели 5"></div>
+            <div class="card__body">
+              <p class="card__meta">Авторские</p>
+              <h3 class="card__title">Букет недели 5</h3>
+              <p class="card__price">от 4&nbsp;500&nbsp;₽</p>
+              <a class="link-arrow card__link" href="catalog.html?category=author">Смотреть в каталоге<span class="visually-hidden">: Букет недели 5</span></a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="media media--portrait media--placeholder" role="img" aria-label="Место для фотографии: Букет недели 6"></div>
+            <div class="card__body">
+              <p class="card__meta">Корзины</p>
+              <h3 class="card__title">Букет недели 6</h3>
+              <p class="card__price">от 5&nbsp;900&nbsp;₽</p>
+              <a class="link-arrow card__link" href="catalog.html?category=baskets">Смотреть в каталоге<span class="visually-hidden">: Букет недели 6</span></a>
             </div>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="section">
+    <!-- 5. Как мы доставляем -->
+    <section class="section section--sage" id="delivery-steps" aria-labelledby="delivery-title">
       <div class="container">
         <div class="section__head">
-          <span class="eyebrow">Как оформить заказ</span>
-          <h2>Три простых шага</h2>
+          <span class="eyebrow">Доставка</span>
+          <h2 id="delivery-title">Как мы <em>доставляем</em></h2>
+          <p class="lead">Четыре шага от выбора букета до передачи получателю.</p>
         </div>
-        <ol class="steps">
-          <li><strong>Выберите букет</strong> Откройте каталог или соберите букет в конструкторе.</li>
-          <li><strong>Оставьте заявку</strong> Укажите контактные данные и пожелания.</li>
-          <li><strong>Согласуйте детали</strong> Мы свяжемся с вами и уточним все подробности заказа.</li>
-        </ol>
-      </div>
-    </section>
 
-    <section class="section section--sage">
-      <div class="container">
-        <div class="section__head">
-          <h2>Нужна помощь с выбором?</h2>
-          <p>Расскажите о поводе и пожеланиях, и мы подскажем подходящий вариант.</p>
+        <div class="split">
+          <div class="media media--portrait media--placeholder" role="img" aria-label="Место для фотографии букета перед отправкой"></div>
+
+          <ol class="steps steps--list">
+            <li><strong>Выбор букета</strong> Выберите букет в каталоге.</li>
+            <li><strong>Оформление заказа</strong> Укажите контактные данные и пожелания.</li>
+            <li><strong>Подготовка букета</strong> Мы собираем букет по вашему заказу.</li>
+            <li><strong>Доставка получателю</strong> Мы передаём букет получателю.</li>
+          </ol>
         </div>
-        <a class="btn" href="contacts.html">Связаться с нами</a>
       </div>
     </section>
   </main>
 
+  <!-- 6. Подвал (js/main.js) -->
   <div id="site-footer"></div>
   <script src="js/main.js"></script>
 </body>

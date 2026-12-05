@@ -38,6 +38,11 @@
   .site-footer__grid {
     grid-template-columns: 2fr 1fr 1fr;
   }
+
+  /* С блоком контактов: на планшете две колонки, на широком экране четыре */
+  .site-footer__grid--contacts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* ---------- от 1024 px ---------- */
@@ -56,6 +61,10 @@
 
   .steps {
     --cols: 3;
+  }
+
+  .site-footer__grid--contacts {
+    grid-template-columns: 2fr 1fr 1fr 1.4fr;
   }
 
   /* Меню: горизонтальный ряд вместо выпадающей панели */
