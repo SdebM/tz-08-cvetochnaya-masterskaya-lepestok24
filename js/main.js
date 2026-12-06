@@ -3,6 +3,11 @@
    Единый источник разметки: страницы содержат только
    контейнеры #site-header и #site-footer, а активный пункт
    определяется по атрибуту data-page у <body>.
+
+   Здесь же — единое хранилище выбора посетителя (window.LepestokOrder):
+   букет, зона доставки, сумма и состав собранного букета. Им пользуются
+   каталог, конструктор, доставка и форма заказа, поэтому выбор не теряется
+   при переходах. Личные данные в хранилище не попадают.
    ========================================================== */
 (function () {
   'use strict';
@@ -32,6 +37,58 @@
     whatsapp: '79008242424',
     hours: ''
   };
+
+
+  /* ---------- Выбор посетителя (sessionStorage) ---------- */
+  var ORDER_KEY = 'lepestok_order';
+
+  function loadOrder() {
+    try {
+      var data = JSON.parse(sessionStorage.getItem(ORDER_KEY) || '{}');
+      return data && typeof data === 'object' && !Array.isArray(data) ? data : {};
+    } catch (error) {
+      return {};
+    }
+  }
+
+  function saveOrder(data) {
+    try { sessionStorage.setItem(ORDER_KEY, JSON.stringify(data)); } catch (error) { /* хранилище недоступно */ }
+  }
+
+  /* Меняет только указанные ключи; null и undefined удаляют ключ. */
+  function updateOrder(patch) {
+    var data = loadOrder();
+    Object.keys(patch).forEach(function (key) {
+      if (patch[key] === null || patch[key] === undefined) delete data[key];
+      else data[key] = patch[key];
+    });
+    saveOrder(data);
+    return data;
+  }
+
+  function clearOrder() {
+    try { sessionStorage.removeItem(ORDER_KEY); } catch (error) { /* хранилище недоступно */ }
+  }
+
+  window.LepestokOrder = { load: loadOrder, save: saveOrder, update: updateOrder, clear: clearOrder, KEY: ORDER_KEY };
+
+  /* Ссылка «вернуться» ([data-back]) возвращает на предыдущую страницу
+     сайта, если посетитель пришёл с неё: так сохраняются введённые в форму
+     данные. Если страница открыта напрямую, работает обычная ссылка. */
+  function initBackLinks() {
+    document.querySelectorAll('[data-back]').forEach(function (link) {
+      link.addEventListener('click', function (event) {
+        var from = '';
+        try { from = new URL(document.referrer).pathname; } catch (error) { return; }
+        var sameSite = document.referrer.indexOf(location.origin) === 0;
+        var target = new URL(link.href, location.href).pathname;
+        if (sameSite && from === target && history.length > 1) {
+          event.preventDefault();
+          history.back();
+        }
+      });
+    });
+  }
 
   var DESKTOP_QUERY = '(min-width: 1024px)';
   var currentPage = document.body.getAttribute('data-page') || '';
@@ -263,4 +320,5 @@
   renderContactCard();
   renderSocials();
   fillContacts();
+  initBackLinks();
 })();

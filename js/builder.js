@@ -125,8 +125,10 @@
   }
 
   /* Читает состав из адреса. Неизвестное игнорируется; null, если
-     собранный букет некорректен (меньше 5 или больше 51 стебля, нет упаковки). */
-  function fromQuery(search) {
+     собранный букет некорректен (меньше 5 или больше 51 стебля, нет упаковки).
+     С partial = true возвращает и незавершённый выбор (для возврата на страницу
+     конструктора по истории браузера). */
+  function fromQuery(search, partial) {
     const params = new URLSearchParams(search);
     if (params.get('item') !== SKU) return null;
 
@@ -141,7 +143,7 @@
     const wrap = params.get('wrap');
     state.wrap = WRAPS.some((w) => w.id === wrap) ? wrap : null;
 
-    return calc(state).valid ? state : null;
+    return partial || calc(state).valid ? state : null;
   }
 
   const esc = (text) => String(text).replace(/[&<>"']/g, (c) => (
@@ -160,7 +162,18 @@
     const orderButtons = document.querySelectorAll('.builder__order');
     if (!flowersHost || !greeneryHost || !wrapsHost || !summary || !hint) return;
 
-    let state = fromQuery(location.search) || emptyState();
+    const Order = window.LepestokOrder;
+
+    /* Состав берётся из адреса страницы, иначе из последнего выбора в этой
+       вкладке, чтобы собранный букет не терялся при переходах. */
+    const stored = () => {
+      const saved = Order ? Order.load() : {};
+      if (typeof saved.builder === 'string') return fromQuery('?' + saved.builder, true);
+      if (saved.item === SKU && typeof saved.custom === 'string') return fromQuery('?' + saved.custom);
+      return null;
+    };
+    let state = fromQuery(location.search, true) || stored() || emptyState();
+    const hasChoice = () => stemsTotal() > 0 || state.greenery || Boolean(state.wrap);
 
     flowersHost.innerHTML = FLOWERS.map((f) => (
       '<div class="builder-row">' +
@@ -241,6 +254,17 @@
       hint.classList.toggle('is-problem', !r.valid);
       orderButtons.forEach((button) => button.setAttribute('aria-disabled', String(!r.valid)));
       if (resetButton) resetButton.setAttribute('aria-disabled', String(!r.stems && !state.greenery && !state.wrap));
+      remember();
+    }
+
+    /* Запоминает выбор и показывает его в адресе страницы (без новой записи
+       истории): так «Назад» и «Вперёд» возвращают тот же состав. */
+    function remember() {
+      const query = hasChoice() ? toQuery(state) : '';
+      if (Order) Order.update({ builder: query || null });
+      try {
+        history.replaceState(history.state, '', location.pathname + (query ? '?' + query : ''));
+      } catch (error) { /* адрес не меняется, например, у локальных файлов */ }
     }
 
     flowersHost.addEventListener('input', (event) => {
@@ -273,6 +297,11 @@
 
     resetButton.addEventListener('click', () => {
       state = emptyState();
+      /* Сброшенный состав не должен остаться в заказе. */
+      if (Order) {
+        const saved = Order.load();
+        if (saved.item === SKU) Order.update({ item: null, custom: null, price: null });
+      }
       render('Выбор сброшен.');
     });
 
@@ -285,10 +314,19 @@
         target.focus();
         return;
       }
+      /* Заказ получает состав и цену сразу, чтобы калькулятор доставки и форма
+         показывали одну и ту же сумму. */
+      if (Order) Order.update({ item: SKU, custom: toQuery(state), price: r.total });
       location.href = 'contacts.html?' + toQuery(state) + '#order';
     });
 
     render();
+
+    window.addEventListener('pageshow', (event) => {
+      if (!event.persisted) return;
+      state = fromQuery(location.search, true) || emptyState();
+      render();
+    });
   }
 
   window.LepestokBuilder = { calc, serialize, toQuery, fromQuery, MIN_STEMS, MAX_STEMS, SKU };

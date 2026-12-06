@@ -1494,6 +1494,14 @@ fieldset.field {
 }
 
 /* Сведения, которых пока нет: выделены, чтобы их не приняли за действующие правила */
+.policy__back {
+  margin-block: 0 var(--space-4);
+}
+
+.policy__back:last-child {
+  margin-block: var(--space-6) 0;
+}
+
 .policy-gap {
   padding: var(--space-3) var(--space-4);
   background: var(--tint-sage);

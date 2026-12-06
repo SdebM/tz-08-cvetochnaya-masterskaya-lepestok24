@@ -231,7 +231,7 @@
             ? answer.order_id : payload.request_id;
           try {
             sessionStorage.setItem(CONFIRMED_KEY, number);
-            sessionStorage.removeItem('lepestok_order');
+            if (window.LepestokOrder) window.LepestokOrder.clear();
           } catch (error) { /* хранилище недоступно */ }
           location.href = 'thanks.html?order=' + encodeURIComponent(number);
         })
@@ -253,22 +253,17 @@
   }
 
   /* ---------- 3. Форма заказа (contacts.html) ---------- */
-  var DRAFT_KEY = 'lepestok_order';
   var SKU_PATTERN = /^B-\d{2}$/;
 
-  /* Выбор посетителя (букет, зона, сумма) хранится в sessionStorage, чтобы
-     не потеряться при переходе между страницами. Личные данные не сохраняются. */
+  /* Выбор посетителя (букет, зона, сумма) хранится в общем хранилище
+     window.LepestokOrder (main.js), чтобы не потеряться при переходе между
+     страницами. Личные данные не сохраняются. */
   function loadDraft() {
-    try {
-      var draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || '{}');
-      return draft && typeof draft === 'object' ? draft : {};
-    } catch (error) {
-      return {};
-    }
+    return window.LepestokOrder ? window.LepestokOrder.load() : {};
   }
 
   function saveDraft(draft) {
-    try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch (error) { /* хранилище недоступно */ }
+    if (window.LepestokOrder) window.LepestokOrder.save(draft);
   }
 
   function money(n) {
@@ -290,27 +285,35 @@
 
     /* --- Выбор из других страниц: адрес сильнее сохранённого --- */
     var draft = loadDraft();
-    var params = new URLSearchParams(location.search);
-    var item = params.get('item') || '';
-
-    if (SKU_PATTERN.test(item) && Catalog.find(item)) {
-      draft.item = item;
-      delete draft.custom;
-    } else if (item === Builder.SKU) {
-      var built = Builder.fromQuery(location.search);
-      if (built) {
-        draft.item = Builder.SKU;
-        draft.custom = Builder.toQuery(built);
-      }
-    }
-
-    var zoneParam = params.get('zone') || '';
     var zoneIds = Delivery.ZONES.concat([Delivery.PICKUP]).map(function (z) { return z.id; });
-    if (zoneIds.indexOf(zoneParam) !== -1) draft.zone = zoneParam;
-    if (params.get('method') === 'pickup') draft.zone = Delivery.PICKUP.id;
 
-    var sumParam = params.get('sum') || '';
-    if (/^\d{1,7}$/.test(sumParam) && Number(sumParam) > 0) draft.sum = Number(sumParam);
+    /* Адрес страницы отражает выбор (букет, состав, зона, сумма), поэтому
+       кнопки «Назад» и «Вперёд» возвращают именно тот выбор, который был
+       на этой странице. Повторное чтение того же адреса ничего не добавляет:
+       в заказе всегда один букет. */
+    function applyUrl() {
+      var params = new URLSearchParams(location.search);
+      var item = params.get('item') || '';
+
+      if (SKU_PATTERN.test(item) && Catalog.find(item)) {
+        draft.item = item;
+        delete draft.custom;
+      } else if (item === Builder.SKU) {
+        var built = Builder.fromQuery(location.search);
+        if (built) {
+          draft.item = Builder.SKU;
+          draft.custom = Builder.toQuery(built);
+        }
+      }
+
+      var zoneParam = params.get('zone') || '';
+      if (zoneIds.indexOf(zoneParam) !== -1) draft.zone = zoneParam;
+      if (params.get('method') === 'pickup') draft.zone = Delivery.PICKUP.id;
+
+      var sumParam = params.get('sum') || '';
+      if (/^\d{1,7}$/.test(sumParam) && Number(sumParam) > 0) draft.sum = Number(sumParam);
+    }
+    applyUrl();
 
     /* --- Списки зон и интервалов из данных доставки --- */
     zoneSelect.insertAdjacentHTML('beforeend', Delivery.ZONES.concat([Delivery.PICKUP]).map(function (z) {
@@ -320,7 +323,10 @@
       return '<option value="' + s.id + '">' + s.label + '</option>';
     }).join(''));
     dateInput.min = tomorrow();
-    if (draft.zone && zoneIds.indexOf(draft.zone) !== -1) zoneSelect.value = draft.zone;
+    function applyZone() {
+      zoneSelect.value = draft.zone && zoneIds.indexOf(draft.zone) !== -1 ? draft.zone : '';
+    }
+    applyZone();
 
     /* --- Данные о букете --- */
     function currentBouquet() {
@@ -407,6 +413,23 @@
       draft.price = priceOwn ? price : null;
       draft.zone = zone || draft.zone;
       saveDraft(draft);
+      syncUrl(bouquet, priceOwn);
+    }
+
+    /* Приводит адрес страницы к текущему выбору без новой записи в истории. */
+    function syncUrl(bouquet, priceOwn) {
+      var params = new URLSearchParams();
+      if (bouquet && bouquet.sku === Builder.SKU && draft.custom) {
+        new URLSearchParams(draft.custom).forEach(function (value, key) { params.set(key, value); });
+      } else if (bouquet) {
+        params.set('item', bouquet.sku);
+      }
+      if (draft.zone) params.set('zone', draft.zone);
+      if (draft.sum && !priceOwn) params.set('sum', String(draft.sum));
+      var query = params.toString();
+      try {
+        history.replaceState(history.state, '', location.pathname + (query ? '?' + query : '') + location.hash);
+      } catch (error) { /* адрес не меняется, например, у локальных файлов */ }
     }
 
     /* Адрес нужен только для доставки. */
@@ -434,6 +457,18 @@
 
     toggleAddress();
     render();
+
+    /* Возврат на страницу из кэша браузера («Назад», «Вперёд»): выбор берётся
+       из адреса этой записи истории, а не из последнего, что менялось в других
+       записях. Введённые в форму поля браузер сохраняет сам. */
+    window.addEventListener('pageshow', function (event) {
+      if (!event.persisted) return;
+      draft = loadDraft();
+      applyUrl();
+      applyZone();
+      toggleAddress();
+      render();
+    });
   }
 
   /* ---------- 4. Страница благодарности (thanks.html) ---------- */

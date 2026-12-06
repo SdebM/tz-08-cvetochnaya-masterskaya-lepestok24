@@ -9,7 +9,11 @@
       этих данных; цены в разметке не дублируются.
    4. Переход к оформлению: ссылка «Оформить заказ» передаёт способ,
       зону и сумму в форму заказа (contacts.html), а сумма букета,
-      выбранного ранее, подставляется в калькулятор.
+      выбранного ранее, подставляется в калькулятор. Выбор хранится в
+      общем хранилище window.LepestokOrder (main.js).
+      Если у выбранного букета есть собственная цена (собран в конструкторе
+      или указана в каталоге), калькулятор берёт её и не даёт изменить,
+      чтобы сумма в калькуляторе и в форме заказа не расходилась.
 
    Данные зон и интервалов использует и форма заказа (form.js).
    ========================================================== */
@@ -94,6 +98,9 @@
   const outTotal = document.getElementById('calc-out-total');
   const outHint = document.getElementById('calc-hint');
   const orderLink = document.getElementById('calc-order');
+  const calcLock = document.getElementById('calc-lock');
+  const Order = window.LepestokOrder;
+  let lockedSum = 0;
 
   const zoneOptions = (withPrice) => ZONES.map((z) => (
     '<option value="' + z.id + '">' + z.label + (withPrice ? ' — ' + formatPrice(z.price) : '') + '</option>'
@@ -115,18 +122,23 @@
     if (orderLink) {
       const params = new URLSearchParams();
       params.set('zone', isPickup ? PICKUP.id : calcZone.value);
-      if (r.bouquet) params.set('sum', String(r.bouquet));
-      if (isPickup || calcZone.value) {
-        orderLink.href = 'contacts.html?' + params.toString() + '#order';
-      } else {
-        params.delete('zone');
-        orderLink.href = 'contacts.html' + (r.bouquet ? '?' + params.toString() : '') + '#order';
-      }
+      if (r.bouquet && !lockedSum) params.set('sum', String(r.bouquet));
+      if (!isPickup && !calcZone.value) params.delete('zone');
+      const query = params.toString();
+      orderLink.href = 'contacts.html' + (query ? '?' + query : '') + '#order';
     }
   }
 
   if (calcMethod && calcZone && calcSum) {
     calcZone.insertAdjacentHTML('beforeend', zoneOptions(true));
+
+    /* Выбор зоны и суммы запоминается: калькулятор и форма заказа читают одно и то же. */
+    const remember = () => {
+      if (!Order) return;
+      const patch = { zone: calcMethod.value === 'pickup' ? PICKUP.id : (calcZone.value || null) };
+      if (!lockedSum) patch.sum = toSum(calcSum.value) || null;
+      Order.update(patch);
+    };
 
     calcSum.addEventListener('input', () => {
       /* Только цифры: минус, буквы и знаки отбрасываются. */
@@ -136,9 +148,10 @@
       calcSumError.textContent = raw !== digits && raw !== ''
         ? 'Укажите сумму целым числом, без знаков.' : '';
       renderCalc();
+      remember();
     });
-    calcMethod.addEventListener('change', renderCalc);
-    calcZone.addEventListener('change', renderCalc);
+    calcMethod.addEventListener('change', () => { renderCalc(); remember(); });
+    calcZone.addEventListener('change', () => { renderCalc(); remember(); });
   }
 
   /* Таблица зон и список интервалов */
@@ -157,20 +170,31 @@
     slotsHost.innerHTML = SLOTS.map((s) => '<li>' + s.label + '</li>').join('');
   }
 
-  /* Букет, выбранный ранее (каталог, конструктор), подставляет свою цену. */
-  document.addEventListener('DOMContentLoaded', () => {
-    if (!calcSum || calcSum.value !== '') return;
-    try {
-      const draft = JSON.parse(sessionStorage.getItem('lepestok_order') || '{}');
-      const known = toSum(draft.price || draft.sum || 0);
-      if (known) calcSum.value = String(known);
-      if (draft.zone === 'pickup') calcMethod.value = 'pickup';
-      else if (ZONES.some((z) => z.id === draft.zone)) calcZone.value = draft.zone;
-    } catch (error) { /* хранилище недоступно: калькулятор работает без подстановки */ }
-    renderCalc();
-  });
+  /* Выбор, сделанный ранее (каталог, конструктор, форма заказа), подставляется
+     в калькулятор. Вызывается и при возврате по истории из кэша браузера. */
+  function restore() {
+    if (!calcSum || !calcMethod || !calcZone) return;
+    const draft = Order ? Order.load() : {};
 
-  renderCalc();
+    lockedSum = toSum(draft.price);
+    const known = lockedSum || toSum(draft.sum);
+    if (lockedSum || calcSum.value === '' || toSum(calcSum.value) !== known) {
+      calcSum.value = known ? String(known) : '';
+    }
+    calcSum.readOnly = Boolean(lockedSum);
+    if (calcLock) calcLock.hidden = !lockedSum;
+
+    if (draft.zone === 'pickup') {
+      calcMethod.value = 'pickup';
+    } else {
+      calcMethod.value = 'delivery';
+      calcZone.value = ZONES.some((z) => z.id === draft.zone) ? draft.zone : '';
+    }
+    renderCalc();
+  }
+
+  restore();
+  window.addEventListener('pageshow', (event) => { if (event.persisted) restore(); });
 
   window.LepestokDelivery = { calcDelivery, ZONES, PICKUP, SLOTS, FREE_FROM };
 })();
