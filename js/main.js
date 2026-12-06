@@ -177,8 +177,28 @@
       (buttons.length ? '<div class="btn-row">' + buttons.join('') + '</div>' : '');
   }
 
+  /* Социальные сети: <ul id="social-links">. Ссылки задаются здесь; сеть
+     без адреса не выводится. Адреса Instagram, ВКонтакте и YouTube в ТЗ не
+     указаны, поэтому ссылки пусты и появятся после заполнения. */
+  var SOCIALS = [
+    { label: 'Telegram', url: 'https://t.me/lepestok24_manager' },
+    { label: 'Instagram', url: '' },
+    { label: 'ВКонтакте', url: '' },
+    { label: 'YouTube', url: '' }
+  ];
+
+  function renderSocials() {
+    var host = document.getElementById('social-links');
+    if (!host) return;
+    host.innerHTML = SOCIALS.filter(function (item) { return item.url; }).map(function (item) {
+      return '<li><a class="btn btn--ghost" href="' + item.url + '" target="_blank" rel="noopener noreferrer">' +
+        item.label + NEW_TAB + '</a></li>';
+    }).join('');
+  }
+
   /* Кнопки «Скопировать»: <button data-copy="текст" data-copy-status="id">.
-     Уведомление выводится в элемент с указанным id (role="status"). */
+     Уведомление выводится в элемент с указанным id (role="status").
+     Необязательно: data-copy-label (по умолчанию «Промокод»), data-copy-note. */
   function copyText(text) {
     if (navigator.clipboard && window.isSecureContext) {
       return navigator.clipboard.writeText(text);
@@ -214,7 +234,9 @@
       button.addEventListener('click', function () {
         var text = button.getAttribute('data-copy');
         copyText(text).then(function () {
-          say('Промокод ' + text + ' скопирован. Его можно вставить в сообщение при заказе.', false);
+          var label = button.getAttribute('data-copy-label') || 'Промокод';
+          var note = button.getAttribute('data-copy-note');
+          say(label + ' ' + text + ' скопирован.' + (note ? ' ' + note : ''), false);
         }).catch(function () {
           say('Не удалось скопировать автоматически. Выделите промокод и скопируйте его вручную.', true);
         });
@@ -226,4 +248,5 @@
   renderFooter();
   initCopyButtons();
   renderContactCard();
+  renderSocials();
 })();

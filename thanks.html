@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Спасибо за заявку — Лепесток 24</title>
-  <meta name="description" content="Ваша заявка принята. Мы свяжемся с вами, чтобы уточнить детали заказа.">
+  <title>Оформление заказа завершено — Лепесток 24</title>
+  <meta name="description" content="Подтверждение заказа Лепесток 24: номер заказа, дальнейшие действия и контакты мастерской.">
+  <meta name="robots" content="noindex">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:site_name" content="Лепесток 24">
-  <meta property="og:title" content="Спасибо за заявку — Лепесток 24">
-  <meta property="og:description" content="Ваша заявка принята. Мы свяжемся с вами, чтобы уточнить детали заказа.">
+  <meta property="og:title" content="Оформление заказа завершено — Лепесток 24">
+  <meta property="og:description" content="Номер заказа, дальнейшие действия и контакты мастерской.">
   <meta property="og:image" content="img/og-cover.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -25,14 +26,64 @@
   <div id="site-header"></div>
 
   <main id="main">
-    <section class="container">
-      <div class="center-page">
-        <span class="eyebrow">Заявка принята</span>
-        <h1>Благодарим вас</h1>
-        <p class="lead">Мы свяжемся с вами, чтобы уточнить детали заказа.</p>
-        <div class="btn-row">
+    <div id="thanks-state">
+      <section class="page-hero" id="thanks-neutral">
+        <div class="container">
+          <span class="eyebrow">Заказ</span>
+          <h1>Данных о заказе <em>пока нет</em></h1>
+          <p class="lead">Эта страница открывается после оформления заказа. Если вы уже отправляли заказ, но видите это сообщение, свяжитесь с нами: мы проверим его и поможем.</p>
+          <div class="btn-row">
+            <a class="btn" href="contacts.html#order">Оформить заказ</a>
+            <a class="btn btn--ghost" href="catalog.html">Перейти в каталог</a>
+          </div>
+        </div>
+      </section>
+
+      <div id="thanks-confirmed" hidden>
+        <section class="page-hero">
+          <div class="container">
+            <span class="eyebrow">Заказ принят</span>
+            <h1>Благодарим <em>вас</em></h1>
+            <p class="lead">Ваш заказ успешно оформлен. Мы свяжемся с вами, чтобы уточнить детали.</p>
+            <p class="text-small text-muted">Номер заказа</p>
+            <div class="promo">
+              <code class="promo__code" id="order-number"></code>
+              <button class="btn btn--ghost" type="button" id="order-copy" data-copy="" data-copy-label="Номер заказа" data-copy-status="order-copy-status" aria-describedby="order-copy-status">Скопировать</button>
+            </div>
+            <p class="copy-status" id="order-copy-status" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="container">
+            <div class="section__head">
+              <h2>Что <em>дальше</em></h2>
+            </div>
+            <ol class="steps steps--list">
+              <li><strong>Мы свяжемся с вами</strong> Мы позвоним или напишем по контактам, которые вы указали, чтобы уточнить детали заказа.</li>
+              <li><strong>Сохраните номер заказа</strong> Назовите его, если захотите уточнить информацию о заказе.</li>
+              <li><strong>Нужно что-то изменить?</strong> Позвоните нам или напишите в Telegram или WhatsApp: контакты ниже.</li>
+            </ol>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="section section--alt" id="contacts">
+      <div class="container">
+        <div class="section__head">
+          <h2>Контакты мастерской</h2>
+        </div>
+        <div id="contacts-card"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="care__cta">
+          <h2>Мы в социальных сетях</h2>
+          <ul class="social-list" id="social-links"></ul>
           <a class="btn" href="index.html">На главную</a>
-          <a class="btn btn--ghost" href="catalog.html">Перейти в каталог</a>
         </div>
       </div>
     </section>
@@ -40,5 +91,6 @@
 
   <div id="site-footer"></div>
   <script src="js/main.js"></script>
+  <script src="js/form.js"></script>
 </body>
 </html>

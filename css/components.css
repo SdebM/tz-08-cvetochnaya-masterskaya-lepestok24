@@ -1391,6 +1391,21 @@ fieldset.field {
   font-size: var(--fs-lead);
 }
 
+/* ---------- 14. Страница благодарности ---------- */
+.page-hero .lead + .text-small {
+  margin-top: var(--space-5);
+}
+
+.social-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+
 /* ---------- Уменьшенное движение ---------- */
 @media (prefers-reduced-motion: reduce) {
   *,

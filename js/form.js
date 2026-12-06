@@ -4,6 +4,7 @@
    1. Правила проверки полей.
    2. Состояния формы и отправка (приёмник пока не подключён).
    3. Форма заказа на contacts.html: букет, доставка, итог.
+   4. Страница благодарности thanks.html: номер заказа.
 
    Форма: <form data-form="имя-формы" novalidate>
    Поля с правилами: data-rule="required|phone|email|futuredate|minlength:N"
@@ -27,6 +28,8 @@
   var config = window.LEPESTOK_CONFIG || {};
   var ENDPOINT = config.endpoint || '';
   var RULE_SELECTOR = '[data-rule]';
+  var ORDER_NUMBER = /^[A-Za-z0-9][A-Za-z0-9_-]{3,63}$/;
+  var CONFIRMED_KEY = 'lepestok_confirmed';
 
   /* ---------- 1. Правила проверки ---------- */
   var MESSAGES = {
@@ -221,8 +224,16 @@
       var payload = collectPayload(form);
 
       sendPayload(payload)
-        .then(function () {
-          location.href = 'thanks.html?order=' + encodeURIComponent(payload.request_id);
+        .then(function (answer) {
+          /* Номер заказа: тот, что вернул приёмник (order_id), иначе номер
+             заявки request_id, который форма создала сама (ТЗ, раздел 6). */
+          var number = answer && typeof answer.order_id === 'string' && ORDER_NUMBER.test(answer.order_id)
+            ? answer.order_id : payload.request_id;
+          try {
+            sessionStorage.setItem(CONFIRMED_KEY, number);
+            sessionStorage.removeItem('lepestok_order');
+          } catch (error) { /* хранилище недоступно */ }
+          location.href = 'thanks.html?order=' + encodeURIComponent(number);
         })
         .catch(function (error) {
           if (error.message === 'endpoint-not-configured') {
@@ -425,7 +436,39 @@
     render();
   }
 
+  /* ---------- 4. Страница благодарности (thanks.html) ---------- */
+  /* Подтверждение показывается, только если номер из адреса совпадает с
+     номером, который форма сохранила после ответа приёмника {"ok": true}.
+     Открытая напрямую страница или адрес с чужим номером дают нейтральное
+     состояние. Если хранилище недоступно, проверить нечем: показывается
+     подтверждение по номеру нужного вида. */
+  function initThanks(box) {
+    var number = new URLSearchParams(location.search).get('order') || '';
+    var confirmed = false;
+
+    if (ORDER_NUMBER.test(number)) {
+      try {
+        confirmed = sessionStorage.getItem(CONFIRMED_KEY) === number;
+      } catch (error) {
+        confirmed = true;
+      }
+    }
+
+    var done = document.getElementById('thanks-confirmed');
+    var neutral = document.getElementById('thanks-neutral');
+    if (!confirmed || !done || !neutral) return;
+
+    document.getElementById('order-number').textContent = number;
+    document.getElementById('order-copy').setAttribute('data-copy', number);
+    done.hidden = false;
+    neutral.hidden = true;
+    document.title = 'Заказ принят — Лепесток 24';
+  }
+
   window.LepestokForm = { validateField: validateField, resetField: resetField };
+
+  var thanksBox = document.getElementById('thanks-state');
+  if (thanksBox) initThanks(thanksBox);
 
   document.querySelectorAll('form[data-form]').forEach(function (form) {
     if (form.getAttribute('data-form') === 'order') initOrderForm(form);
