@@ -1501,6 +1501,39 @@ fieldset.field {
   font-size: var(--fs-small);
 }
 
+/* ---------- 16. Страница 404 ---------- */
+.error-page__code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-heading);
+  font-size: clamp(5.5rem, 4rem + 12vw, 11rem);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-graphite);
+}
+
+.error-page__flower {
+  width: 0.8em;
+  height: 0.8em;
+  flex: none;
+}
+
+.error-page__petals {
+  fill: var(--color-rose);
+  fill-opacity: 0.85;
+}
+
+.error-page__flower circle {
+  fill: var(--color-sage);
+}
+
+.error-page h1 em {
+  color: var(--color-rose);
+}
+
 /* ---------- Уменьшенное движение ---------- */
 @media (prefers-reduced-motion: reduce) {
   *,
