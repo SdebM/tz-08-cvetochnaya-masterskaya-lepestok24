@@ -38,6 +38,10 @@
     gap: var(--space-8);
   }
 
+  .split--top {
+    align-items: start;
+  }
+
   .steps {
     --cols: 2;
   }
@@ -131,12 +135,14 @@
   }
 
   /* Конструктор: форма и сводка */
-  .split--builder {
+  .split--builder,
+  .split--calc {
     --split-cols: minmax(0, 2fr) minmax(0, 1fr);
     align-items: start;
   }
 
-  .split--builder .summary {
+  .split--builder .summary,
+  .split--calc .summary {
     position: sticky;
     top: calc(var(--header-h) + var(--space-5));
   }

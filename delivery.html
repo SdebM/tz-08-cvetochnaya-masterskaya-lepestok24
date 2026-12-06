@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Доставка — Лепесток 24</title>
-  <meta name="description" content="Доставка и самовывоз заказов цветочной мастерской Лепесток 24. Оставьте заявку, и мы уточним условия.">
+  <meta name="description" content="Доставка цветов Лепесток 24: калькулятор стоимости по зонам, самовывоз, бесплатная доставка от 6 000 ₽, интервалы по два часа с 09:00 до 21:00.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:site_name" content="Лепесток 24">
   <meta property="og:title" content="Доставка — Лепесток 24">
-  <meta property="og:description" content="Доставка и самовывоз заказов. Оставьте заявку, и мы уточним условия.">
+  <meta property="og:description" content="Калькулятор доставки по зонам, самовывоз и интервалы по два часа с 09:00 до 21:00.">
   <meta property="og:image" content="img/og-cover.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -28,14 +28,86 @@
     <section class="page-hero">
       <div class="container">
         <span class="eyebrow">Доставка</span>
-        <h1>Доставка и самовывоз</h1>
-        <p class="lead">Оставьте заявку, и мы согласуем с вами способ получения, дату и время.</p>
+        <h1>Доставка и <em>самовывоз</em></h1>
+        <p class="lead">Рассчитайте стоимость доставки по зоне и сумме букета. При самовывозе доставка бесплатная.</p>
       </div>
     </section>
 
-    <section class="section">
+    <section class="section" id="calculator">
       <div class="container">
-        <p class="note">Зоны, сроки и стоимость доставки будут добавлены после согласования условий с мастерской.</p>
+        <div class="section__head">
+          <h2>Калькулятор доставки</h2>
+        </div>
+
+        <div class="split split--calc">
+          <form class="form" id="delivery-calc" novalidate>
+            <div class="field">
+              <label for="calc-method">Способ получения</label>
+              <select id="calc-method" name="method">
+                <option value="delivery">Доставка</option>
+                <option value="pickup">Самовывоз</option>
+              </select>
+            </div>
+
+            <div class="field" id="calc-zone-field">
+              <label for="calc-zone">Зона доставки</label>
+              <select id="calc-zone" name="zone">
+                <option value="">Выберите зону</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="calc-sum">Стоимость букета, ₽</label>
+              <input id="calc-sum" name="sum" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="off" aria-describedby="calc-sum-error">
+              <span class="field__error" id="calc-sum-error" aria-live="polite"></span>
+            </div>
+
+            <p class="text-small text-muted">Стоимость букета можно узнать <a href="catalog.html">в каталоге</a> или <a href="builder.html">в конструкторе</a>.</p>
+            <noscript><p class="note">Для работы калькулятора необходим JavaScript.</p></noscript>
+          </form>
+
+          <aside class="panel summary" aria-labelledby="calc-title">
+            <h3 id="calc-title">Расчёт</h3>
+            <dl>
+              <div class="summary__row"><dt>Стоимость букета</dt><dd id="calc-out-bouquet">—</dd></div>
+              <div class="summary__row"><dt>Стоимость доставки</dt><dd id="calc-out-delivery">—</dd></div>
+              <div class="summary__row summary__row--total"><dt>Сумма заказа</dt><dd id="calc-out-total">—</dd></div>
+            </dl>
+            <p class="builder__hint" id="calc-hint" role="status"></p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--alt" id="conditions">
+      <div class="container">
+        <div class="section__head">
+          <h2>Интервалы и условия</h2>
+        </div>
+
+        <div class="split split--top">
+          <div>
+            <h3>Стоимость доставки</h3>
+            <ul class="price-list" id="zones-list"></ul>
+            <p>Доставка бесплатная при стоимости букета от <strong id="free-from"></strong>.</p>
+          </div>
+          <div>
+            <h3>Интервалы доставки</h3>
+            <p>Доставка выполняется в интервалах по два часа с 09:00 до 21:00.</p>
+            <ul class="slot-list" id="slots-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="office">
+      <div class="container">
+        <div class="panel office">
+          <span class="eyebrow">Для компаний</span>
+          <h2>Цветы в офис по <em>подписке</em></h2>
+          <p class="lead">Свежие цветы в офис каждую неделю. Условия и цены подписки пока не опубликованы: их назовёт менеджер.</p>
+          <a class="btn" href="contacts.html#order">Узнать условия подписки</a>
+        </div>
       </div>
     </section>
 
@@ -56,10 +128,28 @@
             <span class="field__error" aria-live="polite"></span>
           </div>
 
-          <div class="field" id="delivery-address-field" hidden>
-            <label for="delivery-address">Адрес доставки</label>
-            <input id="delivery-address" name="address" type="text" autocomplete="street-address">
-            <span class="field__error" aria-live="polite"></span>
+          <div id="delivery-only" hidden>
+            <div class="field">
+              <label for="delivery-zone">Зона доставки</label>
+              <select id="delivery-zone" name="zone">
+                <option value="">Выберите зону</option>
+              </select>
+              <span class="field__error" aria-live="polite"></span>
+            </div>
+
+            <div class="field">
+              <label for="delivery-address">Адрес доставки</label>
+              <input id="delivery-address" name="address" type="text" autocomplete="street-address">
+              <span class="field__error" aria-live="polite"></span>
+            </div>
+
+            <div class="field">
+              <label for="delivery-slot">Интервал доставки</label>
+              <select id="delivery-slot" name="interval">
+                <option value="">Выберите интервал</option>
+              </select>
+              <span class="field__error" aria-live="polite"></span>
+            </div>
           </div>
 
           <div class="field">
