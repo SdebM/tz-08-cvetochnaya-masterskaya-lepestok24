@@ -1406,6 +1406,101 @@ fieldset.field {
   list-style: none;
 }
 
+/* ---------- 15. Политика конфиденциальности ---------- */
+.toc {
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-m);
+}
+
+.toc__title {
+  margin-bottom: var(--space-3);
+  font-size: var(--fs-h4);
+}
+
+.toc__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: toc;
+}
+
+.toc__list li {
+  counter-increment: toc;
+}
+
+.toc__list a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.toc__list li:not(:last-child) a::before {
+  content: counter(toc) ".";
+  min-width: 1.5rem;
+  color: var(--color-rose);
+  font-weight: 600;
+}
+
+.toc__list li:last-child a::before {
+  content: "";
+  min-width: 1.5rem;
+}
+
+.toc__list a:hover {
+  color: var(--color-rose);
+}
+
+.policy {
+  max-width: 46rem;
+}
+
+.policy h2 {
+  scroll-margin-top: calc(var(--header-h) + var(--space-4));
+}
+
+.policy ul,
+.policy ol {
+  margin-bottom: var(--space-5);
+}
+
+.policy li {
+  margin-bottom: var(--space-2);
+}
+
+.policy-requisites {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-5);
+  padding: var(--space-5);
+  background: var(--tint-graphite);
+  border-radius: var(--radius-m);
+}
+
+.policy-requisites dt {
+  font-size: var(--fs-caps);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.policy-requisites dd {
+  margin: var(--space-1) 0 0;
+}
+
+/* Сведения, которых пока нет: выделены, чтобы их не приняли за действующие правила */
+.policy-gap {
+  padding: var(--space-3) var(--space-4);
+  background: var(--tint-sage);
+  border-left: 3px solid var(--color-sage);
+  font-size: var(--fs-small);
+}
+
 /* ---------- Уменьшенное движение ---------- */
 @media (prefers-reduced-motion: reduce) {
   *,

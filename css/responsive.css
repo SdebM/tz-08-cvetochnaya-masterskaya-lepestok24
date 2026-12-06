@@ -156,6 +156,16 @@
     top: calc(var(--header-h) + var(--space-5));
   }
 
+  .split--policy {
+    --split-cols: minmax(0, 1fr) minmax(0, 3fr);
+    align-items: start;
+  }
+
+  .split--policy .toc {
+    position: sticky;
+    top: calc(var(--header-h) + var(--space-5));
+  }
+
   .split--care {
     --split-cols: minmax(0, 3fr) minmax(0, 2fr);
   }

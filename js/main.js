@@ -177,6 +177,19 @@
       (buttons.length ? '<div class="btn-row">' + buttons.join('') + '</div>' : '');
   }
 
+  /* Контакты в тексте страниц: <a data-contact="phone|email"> и <span data-contact="address">.
+     Значения берутся из CONTACTS, поэтому в разметке они не повторяются. */
+  function fillContacts() {
+    document.querySelectorAll('[data-contact]').forEach(function (node) {
+      var kind = node.getAttribute('data-contact');
+      var value = CONTACTS[kind];
+      if (!value) { node.hidden = true; return; }
+      node.textContent = value;
+      if (kind === 'phone') node.setAttribute('href', 'tel:' + value.replace(/[^\d+]/g, ''));
+      if (kind === 'email') node.setAttribute('href', 'mailto:' + value);
+    });
+  }
+
   /* Социальные сети: <ul id="social-links">. Ссылки задаются здесь; сеть
      без адреса не выводится. Telegram берётся из CONTACTS. Адрес YouTube
      с кириллицей кодируется для ссылки. */
@@ -249,4 +262,5 @@
   initCopyButtons();
   renderContactCard();
   renderSocials();
+  fillContacts();
 })();
