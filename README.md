@@ -2,7 +2,7 @@
 
 Статический сайт цветочной мастерской «Лепесток 24» по ТЗ-08/2026.
 
-> Состояние: этап 6 — доставка и оплата. Остальные страницы содержат временное содержимое и будут доработаны на следующих этапах.
+> Состояние: этап 7 — страница ухода за букетами. Остальные страницы содержат временное содержимое и будут доработаны на следующих этапах.
 
 ## Технологии
 
@@ -37,8 +37,8 @@ React, Next.js, Vue, Angular, TypeScript, сборщики и Node.js не ис�
 ```
 css/    style.css (основа), components.css (компоненты), responsive.css (адаптивность)
 js/     main.js (шапка и подвал), catalog.js, builder.js, delivery.js, form.js
-img/    favicon.svg, og-cover.jpg
-files/  catalog-data-template.csv — шаблон данных каталога для менеджера
+img/    favicon.svg, og-cover.jpg, care-vase.jpg
+files/  pamyatka-uhod-za-bukety.pdf (памятка), catalog-data-template.csv (шаблон данных каталога)
 docs/   prompts.md, architecture.md, testing.md
 ```
 

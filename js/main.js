@@ -139,6 +139,52 @@
       '</footer>';
   }
 
+  /* Кнопки «Скопировать»: <button data-copy="текст" data-copy-status="id">.
+     Уведомление выводится в элемент с указанным id (role="status"). */
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      var area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      var done = false;
+      try { done = document.execCommand('copy'); } catch (error) { done = false; }
+      document.body.removeChild(area);
+      if (done) resolve(); else reject(new Error('copy-failed'));
+    });
+  }
+
+  function initCopyButtons() {
+    document.querySelectorAll('[data-copy]').forEach(function (button) {
+      var status = document.getElementById(button.getAttribute('data-copy-status'));
+      var timer = null;
+
+      function say(message, isError) {
+        if (!status) return;
+        status.textContent = message;
+        status.classList.toggle('is-error', Boolean(isError));
+        clearTimeout(timer);
+        timer = setTimeout(function () { status.textContent = ''; }, 5000);
+      }
+
+      button.addEventListener('click', function () {
+        var text = button.getAttribute('data-copy');
+        copyText(text).then(function () {
+          say('Промокод ' + text + ' скопирован. Его можно вставить в сообщение при заказе.', false);
+        }).catch(function () {
+          say('Не удалось скопировать автоматически. Выделите промокод и скопируйте его вручную.', true);
+        });
+      });
+    });
+  }
+
   renderHeader();
   renderFooter();
+  initCopyButtons();
 })();

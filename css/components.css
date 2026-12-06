@@ -1247,6 +1247,85 @@ fieldset.field {
   gap: var(--space-5);
 }
 
+/* ---------- 12. Уход за цветами ---------- */
+.care__figure {
+  max-width: 28rem;
+}
+
+.care__figure .media {
+  border-radius: var(--radius-l);
+}
+
+.care__figure figcaption {
+  margin-top: var(--space-3);
+}
+
+.care-cards {
+  display: grid;
+  gap: var(--grid-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.care-cards .panel h2 {
+  font-size: var(--fs-h3);
+}
+
+.promo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.promo__code {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 var(--space-5);
+  border: 1px dashed var(--color-rose);
+  border-radius: var(--radius-m);
+  background: var(--tint-rose);
+  font-family: var(--font-body);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  user-select: all;
+}
+
+/* Уведомление о копировании; место зарезервировано, чтобы страница не прыгала */
+.copy-status {
+  min-height: 1.65em;
+  margin: 0;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.copy-status.is-error {
+  color: var(--color-error);
+}
+
+.copy-status:not(:empty)::before {
+  content: "\2713\00A0";
+  color: var(--color-sage);
+  font-weight: 700;
+}
+
+.copy-status.is-error:not(:empty)::before {
+  content: "";
+}
+
+.care__cta {
+  max-width: 40rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.care__cta .lead {
+  margin-inline: auto;
+}
+
 /* ---------- Уменьшенное движение ---------- */
 @media (prefers-reduced-motion: reduce) {
   *,
