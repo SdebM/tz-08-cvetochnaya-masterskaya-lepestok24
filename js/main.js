@@ -28,7 +28,7 @@
     phone: '+7 (900) 824-24-24',
     email: 'order@lepestok24.example',
     address: '614102, г. Новоозёрск, ул. Цветочная, д. 24',
-    telegram: 'lepestok24_manager',
+    telegram: 'Sergei_V_Mur',
     whatsapp: '79008242424',
     hours: ''
   };
@@ -178,13 +178,13 @@
   }
 
   /* Социальные сети: <ul id="social-links">. Ссылки задаются здесь; сеть
-     без адреса не выводится. Адреса Instagram, ВКонтакте и YouTube в ТЗ не
-     указаны, поэтому ссылки пусты и появятся после заполнения. */
+     без адреса не выводится. Telegram берётся из CONTACTS. Адрес YouTube
+     с кириллицей кодируется для ссылки. */
   var SOCIALS = [
-    { label: 'Telegram', url: 'https://t.me/lepestok24_manager' },
-    { label: 'Instagram', url: '' },
-    { label: 'ВКонтакте', url: '' },
-    { label: 'YouTube', url: '' }
+    { label: 'Telegram', url: 'https://t.me/' + CONTACTS.telegram },
+    { label: 'Instagram', url: 'https://www.instagram.com/citrus_astra/' },
+    { label: 'ВКонтакте', url: 'https://vk.ru/id21835746' },
+    { label: 'YouTube', url: encodeURI('https://www.youtube.com/@СергейМуравьев-ш6ш') }
   ];
 
   function renderSocials() {
