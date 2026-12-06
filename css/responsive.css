@@ -5,6 +5,13 @@
    Здесь только то, что меняется с шириной экрана.
    ========================================================== */
 
+/* ---------- до 1023 px: кнопка заказа в нижней панели ---------- */
+@media (max-width: 1023.98px) {
+  .summary .builder__order {
+    display: none;
+  }
+}
+
 /* ---------- от 768 px ---------- */
 @media (min-width: 768px) {
   :root {
@@ -132,6 +139,15 @@
   .split--builder .summary {
     position: sticky;
     top: calc(var(--header-h) + var(--space-5));
+  }
+
+  /* Итог виден в боковой панели, нижняя панель не нужна */
+  .builder-bar {
+    display: none;
+  }
+
+  .builder {
+    padding-bottom: var(--section-y);
   }
 }
 

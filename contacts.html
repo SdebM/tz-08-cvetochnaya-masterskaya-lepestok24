@@ -48,9 +48,12 @@
         <form class="form" data-form="contacts" novalidate>
           <div class="note" id="chosen-bouquet" hidden>
             <p>Выбранный букет: <strong id="chosen-bouquet-sku"></strong></p>
-            <a class="link-arrow" href="catalog.html">Выбрать другой букет</a>
+            <p id="chosen-bouquet-details" hidden></p>
+            <a class="link-arrow" id="chosen-bouquet-link" href="catalog.html">Выбрать другой букет</a>
           </div>
           <input type="hidden" name="item_id" id="item-field">
+          <input type="hidden" name="composition" id="composition-field">
+          <input type="hidden" name="total_price" id="total-field">
 
           <div class="field">
             <label for="c-name">Ваше имя</label>
@@ -92,6 +95,7 @@
 
   <div id="site-footer"></div>
   <script src="js/main.js"></script>
+  <script src="js/builder.js"></script>
   <script src="js/form.js"></script>
 </body>
 </html>

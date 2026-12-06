@@ -508,6 +508,7 @@
 }
 
 fieldset.field {
+  min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
@@ -999,6 +1000,200 @@ fieldset.field {
 
 .form > .note p {
   margin: 0;
+}
+
+/* ---------- 10. Конструктор букета ---------- */
+.builder__group legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-weight: 600;
+}
+
+.builder__help {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.builder-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.builder-row__info {
+  display: grid;
+  min-width: 0;
+}
+
+.builder-row__name {
+  font-weight: 500;
+}
+
+.builder-row__price {
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.stepper {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.stepper__btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-m);
+  background: var(--color-surface);
+  font-size: 1.375rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.stepper__btn:hover {
+  border-color: var(--color-rose);
+  background: var(--tint-rose);
+}
+
+.stepper__btn:active {
+  background: var(--color-rose);
+  border-color: var(--color-rose);
+  color: var(--color-cream);
+}
+
+.stepper__btn[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.stepper__btn[aria-disabled="true"]:hover {
+  border-color: var(--color-line-strong);
+  background: var(--color-surface);
+}
+
+.field input.stepper__input {
+  flex: none;
+  width: 3rem;
+  height: var(--tap);
+  padding: 0;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-m);
+  background: var(--color-surface);
+  text-align: center;
+  font-size: 1rem;
+  margin-inline: var(--space-1);
+}
+
+.builder__hint {
+  margin: var(--space-4) 0;
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.builder__hint.is-problem {
+  color: var(--color-error);
+}
+
+.summary__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.summary__row dt,
+.summary__row dd {
+  margin: 0;
+}
+
+.summary__row dt {
+  letter-spacing: 0.08em;
+}
+
+.summary__row dd {
+  text-align: right;
+}
+
+.summary__row--block {
+  display: block;
+}
+
+.summary__row--block dd {
+  margin-top: var(--space-2);
+  text-align: left;
+}
+
+.summary__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.summary__list li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.summary__row--total {
+  align-items: baseline;
+  border-bottom: 0;
+}
+
+.summary__row--total dd {
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  color: var(--color-rose);
+}
+
+/* Нижняя панель с итогом: только на узких экранах (см. responsive.css) */
+.builder-bar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: var(--z-header);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--gutter);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-line);
+  box-shadow: 0 -8px 24px -16px rgba(42, 37, 39, 0.3);
+}
+
+.builder-bar__total {
+  display: grid;
+  line-height: 1.2;
+}
+
+.builder-bar__label {
+  font-size: var(--fs-caps);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.builder-bar strong {
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  font-weight: 600;
+}
+
+.builder {
+  padding-bottom: calc(var(--section-y) + 5rem);
 }
 
 /* ---------- Уменьшенное движение ---------- */

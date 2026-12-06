@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Собрать букет — Лепесток 24</title>
-  <meta name="description" content="Конструктор букета Лепесток 24: выберите размер, цветы и оформление, добавьте пожелания и оставьте заявку.">
+  <meta name="description" content="Конструктор букета Лепесток 24: выберите розы, пионовидные розы, хризантемы или эустому, зелень и упаковку. Стоимость пересчитывается сразу.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:site_name" content="Лепесток 24">
   <meta property="og:title" content="Собрать букет — Лепесток 24">
-  <meta property="og:description" content="Выберите размер, цветы и оформление, добавьте пожелания и оставьте заявку.">
+  <meta property="og:description" content="Выберите цветы, зелень и упаковку. Стоимость пересчитывается сразу.">
   <meta property="og:image" content="img/og-cover.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -28,87 +28,59 @@
     <section class="page-hero">
       <div class="container">
         <span class="eyebrow">Конструктор</span>
-        <h1>Соберите свой букет</h1>
-        <p class="lead">Выберите параметры, и мы подготовим заказ с учётом ваших пожеланий. Стоимость уточняется после получения заявки.</p>
+        <h1>Соберите свой <em>букет</em></h1>
+        <p class="lead">Выберите от 5 до 51 стебля, при желании добавьте зелень и выберите упаковку. Стоимость пересчитывается при каждом изменении.</p>
       </div>
     </section>
 
-    <section class="section">
+    <section class="section builder">
       <div class="container">
         <div class="split split--builder">
-          <form class="form" id="builder-form" data-form="builder" novalidate>
-            <div class="field">
-              <label for="b-size">Размер букета</label>
-              <select id="b-size" name="size" data-rule="required">
-                <option value="">Выберите размер</option>
-                <option value="small">Небольшой</option>
-                <option value="medium">Средний</option>
-                <option value="large">Большой</option>
-              </select>
-              <span class="field__error" aria-live="polite"></span>
-            </div>
-
-            <fieldset class="field">
+          <form class="form" id="builder-form" novalidate>
+            <fieldset class="field builder__group">
               <legend>Цветы</legend>
-              <div class="option-list">
-                <label class="option"><input type="checkbox" name="flowers" value="Розы"> Розы</label>
-                <label class="option"><input type="checkbox" name="flowers" value="Пионы"> Пионы</label>
-                <label class="option"><input type="checkbox" name="flowers" value="Тюльпаны"> Тюльпаны</label>
-                <label class="option"><input type="checkbox" name="flowers" value="Хризантемы"> Хризантемы</label>
-                <label class="option"><input type="checkbox" name="flowers" value="Эвкалипт"> Эвкалипт</label>
-              </div>
+              <p class="builder__help" id="flowers-help">Цена указана за один стебель. Всего в букете от 5 до 51 стебля.</p>
+              <div id="builder-flowers" aria-describedby="flowers-help"></div>
             </fieldset>
 
-            <div class="field">
-              <label for="b-wrap">Оформление</label>
-              <select id="b-wrap" name="wrap">
-                <option value="">Выберите оформление</option>
-                <option value="paper">Бумага</option>
-                <option value="ribbon">Лента</option>
-                <option value="box">Коробка</option>
-              </select>
-            </div>
+            <fieldset class="field builder__group">
+              <legend>Зелень</legend>
+              <div id="builder-greenery"></div>
+            </fieldset>
 
-            <div class="field">
-              <label for="b-wishes">Пожелания</label>
-              <textarea id="b-wishes" name="wishes" placeholder="Повод, цветовая гамма, пожелания к составу"></textarea>
-            </div>
+            <fieldset class="field builder__group">
+              <legend>Упаковка</legend>
+              <div class="option-list" id="builder-wraps"></div>
+            </fieldset>
 
-            <div class="field">
-              <label for="b-name">Ваше имя</label>
-              <input id="b-name" name="name" type="text" autocomplete="name" data-rule="required|minlength:2">
-              <span class="field__error" aria-live="polite"></span>
-            </div>
+            <noscript><p class="note">Для работы конструктора необходим JavaScript. Без него выбрать состав букета нельзя.</p></noscript>
 
-            <div class="field">
-              <label for="b-phone">Телефон</label>
-              <input id="b-phone" name="phone" type="tel" autocomplete="tel" placeholder="+7 900 000-00-00" data-rule="required|phone">
-              <span class="field__error" aria-live="polite"></span>
+            <div class="btn-row">
+              <button class="btn btn--ghost" type="button" id="builder-reset">Сбросить выбор</button>
             </div>
-
-            <div class="field field--check">
-              <input id="b-consent" name="consent" type="checkbox" data-rule="required">
-              <label for="b-consent">Я согласен на обработку персональных данных</label>
-              <a class="field__link" href="privacy.html">Политика конфиденциальности</a>
-              <span class="field__error" aria-live="polite"></span>
-            </div>
-
-            <div class="form__status" role="status" hidden></div>
-            <button class="btn" type="submit">Оставить заявку</button>
           </form>
 
-          <aside class="panel summary" aria-labelledby="summary-title">
+          <aside class="panel summary" id="summary" aria-labelledby="summary-title">
             <h2 id="summary-title">Ваш выбор</h2>
             <dl id="builder-summary"></dl>
+            <p class="builder__hint" id="builder-hint" role="status"></p>
+            <button class="btn btn--block builder__order" type="submit" form="builder-form" aria-disabled="true">Заказать</button>
           </aside>
         </div>
       </div>
     </section>
+
+    <div class="builder-bar" id="builder-bar">
+      <div class="builder-bar__total">
+        <span class="builder-bar__label">Итого</span>
+        <strong id="bar-total">0 ₽</strong>
+      </div>
+      <button class="btn builder__order" type="submit" form="builder-form" aria-disabled="true">Заказать</button>
+    </div>
   </main>
 
   <div id="site-footer"></div>
   <script src="js/main.js"></script>
   <script src="js/builder.js"></script>
-  <script src="js/form.js"></script>
 </body>
 </html>
