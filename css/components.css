@@ -359,11 +359,11 @@
 }
 
 @media (hover: hover) {
-  .card:hover .media > img {
+  .card:not(.product):hover .media > img {
     transform: scale(1.04);
   }
 
-  .card:hover .card__title {
+  .card:not(.product):hover .card__title {
     color: var(--color-rose);
   }
 }
@@ -756,6 +756,249 @@ fieldset.field {
   border-top: 1px solid rgba(251, 246, 241, 0.2);
   font-size: var(--fs-small);
   color: rgba(251, 246, 241, 0.72);
+}
+
+/* ---------- 9. Каталог ---------- */
+.catalog {
+  display: grid;
+  gap: var(--space-6);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Фильтры: на узких экранах скрыты за кнопкой, на широких — в боковой панели */
+.catalog__toggle {
+  justify-self: start;
+}
+
+.filters-panel {
+  display: none;
+  gap: var(--space-5);
+  margin-top: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+}
+
+.filters-panel.is-open {
+  display: grid;
+}
+
+.filter-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.filter-group legend {
+  margin-bottom: var(--space-3);
+  padding: 0;
+  font-size: var(--fs-caps);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.filter-group .filters {
+  margin-bottom: 0;
+}
+
+.price-range {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.filter-group .field__error {
+  min-height: 0;
+  margin: var(--space-2) 0 0;
+}
+
+.filter-hint {
+  margin: var(--space-3) 0 0;
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.filter-hint:empty {
+  display: none;
+}
+
+.catalog__count {
+  margin: 0 0 var(--space-4);
+  font-weight: 600;
+}
+
+.catalog__count:focus {
+  outline: none;
+}
+
+.catalog__hint {
+  margin: calc(var(--space-2) * -1) 0 var(--space-5);
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.catalog__main > .note {
+  margin-top: var(--space-7);
+}
+
+.catalog__grid {
+  --cols: 1;
+}
+
+/* Карточка букета */
+.product .card__body {
+  gap: var(--space-3);
+}
+
+.product .card__title {
+  font-size: var(--fs-h4);
+  font-family: var(--font-heading);
+  font-weight: 600;
+}
+
+.product__facts {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--fs-small);
+}
+
+.product__facts > div {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.product__facts dt {
+  color: var(--color-text-muted);
+}
+
+.product__facts dd {
+  margin: 0;
+}
+
+.is-unknown {
+  color: var(--color-text-muted);
+}
+
+.card__price--unknown {
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.product .btn {
+  margin-top: auto;
+}
+
+/* Кнопка увеличения: занимает всю площадь фотографии */
+.media__zoom {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.media__zoom:focus-visible {
+  outline-offset: -4px;
+}
+
+.media__zoom::after {
+  content: "+";
+  content: "+" / "";
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(251, 246, 241, 0.92);
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-graphite);
+  transition: background-color var(--dur) var(--ease);
+}
+
+.media__zoom:hover::after {
+  background: var(--color-cream);
+}
+
+/* Увеличенное фото */
+.lightbox {
+  width: min(92vw, 900px);
+  max-width: none;
+  max-height: 94vh;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-cream);
+  overflow: visible;
+}
+
+.lightbox::backdrop {
+  background: rgba(42, 37, 39, 0.88);
+}
+
+.lightbox__inner {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+}
+
+.lightbox__close {
+  justify-self: end;
+}
+
+.lightbox__img {
+  width: auto;
+  max-width: 100%;
+  max-height: 76vh;
+  background: var(--color-cream);
+  object-fit: contain;
+}
+
+.lightbox__caption {
+  margin: 0;
+  font-size: var(--fs-small);
+  text-align: center;
+}
+
+/* Сообщение «ничего не найдено» */
+.empty-state {
+  padding: var(--space-8) var(--space-5);
+  border: 1px dashed var(--color-line-strong);
+  border-radius: var(--radius-l);
+  text-align: center;
+}
+
+.empty-state h2 {
+  font-size: var(--fs-h3);
+}
+
+.empty-state p {
+  max-width: 32rem;
+  margin-inline: auto;
+}
+
+/* Выбранный букет в форме заказа */
+.form > .note {
+  margin: 0;
+}
+
+.form > .note p {
+  margin: 0;
 }
 
 /* ---------- Уменьшенное движение ---------- */

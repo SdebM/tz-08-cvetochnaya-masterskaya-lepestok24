@@ -374,6 +374,11 @@ ol {
 }
 
 /* ---------- 6. Утилиты ---------- */
+/* Блокировка прокрутки страницы под модальным окном */
+html.is-locked {
+  overflow: hidden;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

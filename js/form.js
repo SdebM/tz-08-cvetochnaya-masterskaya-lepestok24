@@ -168,5 +168,19 @@
 
   window.LepestokForm = { validateField: validateField, resetField: resetField };
 
+  /* Букет, выбранный в каталоге: contacts.html?item=B-07.
+     Принимается только артикул вида B-NN, остальное игнорируется. */
+  (function () {
+    var item = new URLSearchParams(location.search).get('item') || '';
+    var field = document.getElementById('item-field');
+    var note = document.getElementById('chosen-bouquet');
+    var sku = document.getElementById('chosen-bouquet-sku');
+    if (field && note && sku && /^B-\d{2}$/.test(item)) {
+      field.value = item;
+      sku.textContent = item;
+      note.hidden = false;
+    }
+  })();
+
   document.querySelectorAll('form[data-form]').forEach(initForm);
 })();

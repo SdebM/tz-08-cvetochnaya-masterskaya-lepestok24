@@ -39,13 +39,19 @@
       </div>
     </section>
 
-    <section class="section section--alt">
+    <section class="section section--alt" id="order">
       <div class="container">
         <div class="section__head">
           <h2>Напишите нам</h2>
         </div>
 
         <form class="form" data-form="contacts" novalidate>
+          <div class="note" id="chosen-bouquet" hidden>
+            <p>Выбранный букет: <strong id="chosen-bouquet-sku"></strong></p>
+            <a class="link-arrow" href="catalog.html">Выбрать другой букет</a>
+          </div>
+          <input type="hidden" name="item_id" id="item-field">
+
           <div class="field">
             <label for="c-name">Ваше имя</label>
             <input id="c-name" name="name" type="text" autocomplete="name" data-rule="required|minlength:2">

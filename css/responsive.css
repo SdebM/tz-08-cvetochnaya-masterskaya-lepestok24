@@ -35,6 +35,10 @@
     --cols: 2;
   }
 
+  .catalog__grid {
+    --cols: 2;
+  }
+
   .site-footer__grid {
     grid-template-columns: 2fr 1fr 1fr;
   }
@@ -65,6 +69,28 @@
 
   .site-footer__grid--contacts {
     grid-template-columns: 2fr 1fr 1fr 1.4fr;
+  }
+
+  /* Каталог: фильтры в боковой панели, кнопка «Фильтры» не нужна */
+  .catalog {
+    grid-template-columns: 17.5rem minmax(0, 1fr);
+    gap: var(--space-7);
+    align-items: start;
+  }
+
+  .catalog__toggle {
+    display: none;
+  }
+
+  .filters-panel,
+  .filters-panel.is-open {
+    display: grid;
+    margin-top: 0;
+  }
+
+  .catalog__filters {
+    position: sticky;
+    top: calc(var(--header-h) + var(--space-5));
   }
 
   /* Меню: горизонтальный ряд вместо выпадающей панели */
@@ -113,5 +139,9 @@
 @media (min-width: 1280px) {
   :root {
     --gutter: 3rem;
+  }
+
+  .catalog__grid {
+    --cols: 3;
   }
 }

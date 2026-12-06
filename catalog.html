@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Каталог — Лепесток 24</title>
-  <meta name="description" content="Каталог цветочной мастерской Лепесток 24: букеты, композиции и растения. Выберите подходящий вариант и уточните заказ.">
+  <meta name="description" content="Каталог цветочной мастерской Лепесток 24: 24 букета в категориях Маме, Моно, Авторские и Корзины. Фильтры по категории, цене и цвету.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:site_name" content="Лепесток 24">
   <meta property="og:title" content="Каталог — Лепесток 24">
-  <meta property="og:description" content="Букеты, композиции и растения. Выберите подходящий вариант и уточните заказ.">
+  <meta property="og:description" content="24 букета в категориях Маме, Моно, Авторские и Корзины. Фильтры по категории, цене и цвету.">
   <meta property="og:image" content="img/og-cover.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -28,19 +28,76 @@
     <section class="page-hero">
       <div class="container">
         <span class="eyebrow">Каталог</span>
-        <h1>Букеты, композиции и растения</h1>
-        <p class="lead">Выберите категорию и найдите подходящий вариант.</p>
+        <h1>Каталог <em>букетов</em></h1>
+        <p class="lead">Выберите категорию, цену и цвет, чтобы найти подходящий букет.</p>
       </div>
     </section>
 
     <section class="section">
       <div class="container">
-        <div class="filters" id="catalog-filters" role="group" aria-label="Категории каталога"></div>
-        <div class="grid grid--3" id="catalog-list" aria-live="polite"></div>
+        <div class="catalog">
+          <aside class="catalog__filters" aria-label="Фильтры каталога">
+            <button class="btn btn--ghost catalog__toggle" id="filters-toggle" type="button" aria-expanded="false" aria-controls="filters-panel">Фильтры<span class="catalog__toggle-count"></span></button>
 
-        <p class="note">Позиции каталога временные. Составы, стоимость и фотографии будут добавлены по данным мастерской.</p>
+            <form class="filters-panel" id="filters-panel" novalidate>
+              <fieldset class="filter-group">
+                <legend>Категория</legend>
+                <div class="filters" id="filter-category"></div>
+              </fieldset>
+
+              <fieldset class="filter-group">
+                <legend>Цена, ₽</legend>
+                <div class="price-range">
+                  <div class="field">
+                    <label for="price-min">От</label>
+                    <input id="price-min" name="price_min" type="number" inputmode="numeric" min="0" step="100" placeholder="0" aria-describedby="price-error price-hint">
+                  </div>
+                  <div class="field">
+                    <label for="price-max">До</label>
+                    <input id="price-max" name="price_max" type="number" inputmode="numeric" min="0" step="100" aria-describedby="price-error price-hint">
+                  </div>
+                </div>
+                <p class="field__error" id="price-error" aria-live="polite"></p>
+                <p class="filter-hint" id="price-hint"></p>
+              </fieldset>
+
+              <fieldset class="filter-group">
+                <legend>Цвет</legend>
+                <div class="filters" id="filter-color"></div>
+                <p class="filter-hint" id="color-hint" hidden>Цвета букетов будут доступны после получения данных от мастерской.</p>
+              </fieldset>
+
+              <button class="btn btn--ghost btn--block" id="filters-reset" type="button" aria-disabled="true">Сбросить фильтры</button>
+            </form>
+          </aside>
+
+          <div class="catalog__main">
+            <p class="catalog__count" id="catalog-count" role="status" aria-live="polite" tabindex="-1"></p>
+            <p class="catalog__hint" id="catalog-skipped" hidden></p>
+
+            <div class="grid catalog__grid" id="catalog-list"></div>
+
+            <div class="empty-state" id="catalog-empty" hidden>
+              <h2>Ничего не найдено</h2>
+              <p>Букетов с такими параметрами нет. Измените условия поиска или сбросьте фильтры.</p>
+              <button class="btn" id="catalog-empty-reset" type="button">Сбросить фильтры</button>
+            </div>
+
+            <noscript><p class="note">Для просмотра каталога включите JavaScript в браузере.</p></noscript>
+
+            <p class="note">Составы, размеры, цены и фотографии букетов будут добавлены после получения данных от мастерской. Распределение по категориям предварительное.</p>
+          </div>
+        </div>
       </div>
     </section>
+
+    <dialog class="lightbox on-dark" id="lightbox" aria-label="Увеличенное фото букета">
+      <div class="lightbox__inner">
+        <button class="btn btn--light lightbox__close" type="button" data-close autofocus>Закрыть</button>
+        <img class="lightbox__img" src="" alt="">
+        <p class="lightbox__caption"></p>
+      </div>
+    </dialog>
   </main>
 
   <div id="site-footer"></div>

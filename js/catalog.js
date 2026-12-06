@@ -1,72 +1,441 @@
 /* ==========================================================
-   Лепесток 24 — каталог: данные и фильтрация по категориям
+   Лепесток 24 — каталог букетов
 
-   ВНИМАНИЕ: позиции ниже — временные демонстрационные данные.
-   Составы, цены и фотографии не указаны, их нужно внести по
-   данным мастерской.
+   1. Данные каталога (единственное место, где они хранятся).
+   2. Фильтры: категория, цена, цвет — работают совместно.
+   3. Карточки строятся из данных, в разметке их нет.
+   4. Увеличенное фото и переход к оформлению заказа.
+
+   Как внести данные: см. docs/architecture.md, раздел «Каталог».
+   Шаблон таблицы для менеджера: files/catalog-data-template.csv.
    ========================================================== */
 (function () {
   'use strict';
 
-  /* Категории совпадают с блоком «Категории» на главной странице:
-     ссылки вида catalog.html?category=mama открывают нужный раздел. */
-  var CATEGORIES = [
-    { id: 'all', label: 'Все' },
-    { id: 'mama', label: 'Маме' },
-    { id: 'mono', label: 'Моно' },
-    { id: 'author', label: 'Авторские' },
-    { id: 'baskets', label: 'Корзины' }
+  /* ---------- 1. ДАННЫЕ ---------- */
+
+  /* Страница оформления заказа. Кнопка «Заказать» добавляет к адресу
+     ?item=<артикул>#order. Чтобы сменить страницу — измените здесь. */
+  const ORDER_URL = 'contacts.html';
+
+  const CATEGORIES = [
+    { id: 'mama', label: 'Маме', priceFrom: 2900 },
+    { id: 'mono', label: 'Моно', priceFrom: 1900 },
+    { id: 'author', label: 'Авторские', priceFrom: 4500 },
+    { id: 'baskets', label: 'Корзины', priceFrom: 5900 }
   ];
 
-  var PRODUCTS = [
-    { id: 1, category: 'mama', title: 'Позиция каталога 1', text: 'Состав и стоимость уточняются.' },
-    { id: 2, category: 'mama', title: 'Позиция каталога 2', text: 'Состав и стоимость уточняются.' },
-    { id: 3, category: 'mono', title: 'Позиция каталога 3', text: 'Состав и стоимость уточняются.' },
-    { id: 4, category: 'mono', title: 'Позиция каталога 4', text: 'Состав и стоимость уточняются.' },
-    { id: 5, category: 'author', title: 'Позиция каталога 5', text: 'Состав и стоимость уточняются.' },
-    { id: 6, category: 'baskets', title: 'Позиция каталога 6', text: 'Состав и стоимость уточняются.' }
+  /* Словарь цветов. В фильтре показываются только те цвета, которые
+     указаны хотя бы у одного букета. Недостающие цвета добавьте сюда. */
+  const COLORS = [
+    { id: 'white', label: 'Белый' },
+    { id: 'pink', label: 'Розовый' },
+    { id: 'red', label: 'Красный' },
+    { id: 'yellow', label: 'Жёлтый' },
+    { id: 'orange', label: 'Оранжевый' },
+    { id: 'lilac', label: 'Сиреневый' },
+    { id: 'blue', label: 'Синий' },
+    { id: 'green', label: 'Зелёный' },
+    { id: 'mixed', label: 'Разноцветный' }
   ];
 
-  var filtersHost = document.getElementById('catalog-filters');
-  var listHost = document.getElementById('catalog-list');
-  if (!filtersHost || !listHost) return;
+  /* Поля букета:
+       sku          артикул, B-01 … B-24 (обязательно);
+       category     id категории из CATEGORIES (обязательно);
+       name         название, строка или null (тогда «Букет B-01»);
+       composition  состав, массив строк или null;
+       size         размер, строка или null (например, «Высота 50 см»);
+       price        цена в рублях, число или null;
+       colors       цвета, массив id из COLORS (пустой массив — не указаны);
+       photo        путь к фото, например 'img/catalog/B-01.jpg', или null;
+       photoAlt     описание фото (необязательно, иначе строится из названия).
 
-  /* Начальная категория берётся из адреса; неизвестное значение — «Все». */
-  var requested = new URLSearchParams(location.search).get('category');
-  var active = CATEGORIES.some(function (cat) { return cat.id === requested; }) ? requested : 'all';
+     ВАЖНО: значения null означают «данных нет». Они выводятся как
+     «Уточняется» и ничем не заменяются.
+     Распределение по категориям (по шесть букетов) — ПРЕДВАРИТЕЛЬНОЕ,
+     его нужно подтвердить у менеджера. */
+  /* BOUQUETS:START */
+  const BOUQUETS = [
+    { sku: 'B-01', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-02', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-03', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-04', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-05', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-06', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-07', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-08', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-09', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-10', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-11', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-12', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-13', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-14', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-15', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-16', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-17', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-18', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-19', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-20', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-21', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-22', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-23', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-24', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: null }
+  ];
+  /* BOUQUETS:END */
 
-  function renderFilters() {
-    filtersHost.innerHTML = CATEGORIES.map(function (cat) {
-      return '<button class="chip" type="button" data-category="' + cat.id +
-        '" aria-pressed="' + (cat.id === active) + '">' + cat.label + '</button>';
-    }).join('');
+  /* ---------- Элементы страницы ---------- */
+
+  const els = {
+    toggle: document.getElementById('filters-toggle'),
+    panel: document.getElementById('filters-panel'),
+    categoryHost: document.getElementById('filter-category'),
+    colorHost: document.getElementById('filter-color'),
+    colorHint: document.getElementById('color-hint'),
+    priceMin: document.getElementById('price-min'),
+    priceMax: document.getElementById('price-max'),
+    priceError: document.getElementById('price-error'),
+    priceHint: document.getElementById('price-hint'),
+    reset: document.getElementById('filters-reset'),
+    count: document.getElementById('catalog-count'),
+    skipped: document.getElementById('catalog-skipped'),
+    list: document.getElementById('catalog-list'),
+    empty: document.getElementById('catalog-empty'),
+    emptyReset: document.getElementById('catalog-empty-reset'),
+    lightbox: document.getElementById('lightbox')
+  };
+
+  if (!els.list || !els.panel) return;
+
+  /* ---------- Вспомогательные функции ---------- */
+
+  const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  const esc = (value) => String(value).replace(/[&<>"']/g, (ch) => ESCAPES[ch]);
+
+  const categoryLabel = (id) => (CATEGORIES.find((c) => c.id === id) || {}).label || '';
+  const bouquetName = (b) => b.name || 'Букет ' + b.sku;
+  const hasPrice = (b) => typeof b.price === 'number';
+  const categoryFrom = (id) => {
+    const c = CATEGORIES.find((x) => x.id === id);
+    return c && typeof c.priceFrom === 'number' ? c.priceFrom : null;
+  };
+  const hasColors = (b) => Array.isArray(b.colors) && b.colors.length > 0;
+  const formatPrice = (value) => new Intl.NumberFormat('ru-RU').format(value) + ' ₽';
+
+  const photoAlt = (b) => b.photoAlt || bouquetName(b) + ', артикул ' + b.sku;
+
+  const anyPrice = BOUQUETS.some(hasPrice);
+  const presentColors = COLORS.filter((color) =>
+    BOUQUETS.some((b) => hasColors(b) && b.colors.includes(color.id))
+  );
+
+  /* ---------- Состояние фильтров ---------- */
+
+  const state = { category: 'all', colors: new Set() };
+
+  /* Читает поля цены. Возвращает границы и текст ошибки (если есть). */
+  function readPrice() {
+    const parse = (input) => {
+      const raw = input.value.trim();
+      if (raw === '') return { value: null };
+      const number = Number(raw);
+      return Number.isFinite(number) && number >= 0 ? { value: number } : { invalid: true };
+    };
+
+    const min = parse(els.priceMin);
+    const max = parse(els.priceMax);
+
+    if (min.invalid || max.invalid) {
+      return { min: null, max: null, error: 'Укажите цену числом не меньше нуля.' };
+    }
+    if (min.value !== null && max.value !== null && min.value > max.value) {
+      return { min: null, max: null, error: 'Минимальная цена не может быть больше максимальной.' };
+    }
+    return { min: min.value, max: max.value, error: '' };
   }
 
-  function renderList() {
-    var items = PRODUCTS.filter(function (p) {
-      return active === 'all' || p.category === active;
+  /* ---------- Фильтрация ---------- */
+
+  /* Состояние условия для букета:
+       'off'     — условие не задано;
+       'ok'      — букет подходит;
+       'fail'    — букет не подходит;
+       'unknown' — данных для проверки нет (цена или цвет не указаны). */
+  function priceState(b, price) {
+    if (price.min === null && price.max === null) return 'off';
+    if (!hasPrice(b)) return 'unknown';
+    const inRange = (price.min === null || b.price >= price.min) &&
+      (price.max === null || b.price <= price.max);
+    return inRange ? 'ok' : 'fail';
+  }
+
+  function colorState(b) {
+    if (state.colors.size === 0) return 'off';
+    if (!hasColors(b)) return 'unknown';
+    return b.colors.some((id) => state.colors.has(id)) ? 'ok' : 'fail';
+  }
+
+  function applyFilters(price) {
+    const shown = [];
+    let skippedPrice = 0;
+    let skippedColor = 0;
+
+    BOUQUETS.forEach((b) => {
+      if (state.category !== 'all' && b.category !== state.category) return;
+
+      const p = priceState(b, price);
+      const c = colorState(b);
+
+      if (p !== 'fail' && c !== 'fail') {
+        if (p === 'unknown' || c === 'unknown') {
+          /* Подходил бы, но данных нет: не показываем и сообщаем об этом. */
+          if (p === 'unknown') skippedPrice += 1;
+          if (c === 'unknown') skippedColor += 1;
+        } else {
+          shown.push(b);
+        }
+      }
     });
 
-    listHost.innerHTML = items.map(function (p) {
-      return '<article class="card">' +
-        '<div class="media media--arch media--placeholder" role="img" aria-label="Место для фотографии: ' + p.title + '"></div>' +
-        '<div class="card__body">' +
-          '<h3 class="card__title">' + p.title + '</h3>' +
-          '<p class="card__text">' + p.text + '</p>' +
-          '<a class="link-arrow" href="contacts.html">Уточнить заказ</a>' +
-        '</div>' +
-      '</article>';
-    }).join('');
+    return { shown, skippedPrice, skippedColor };
   }
 
-  filtersHost.addEventListener('click', function (event) {
-    var button = event.target.closest('[data-category]');
-    if (!button) return;
-    active = button.getAttribute('data-category');
-    renderFilters();
-    renderList();
+  /* ---------- Отрисовка ---------- */
+
+  const unknown = '<span class="is-unknown">Уточняется</span>';
+
+  function renderMedia(b) {
+    const name = bouquetName(b);
+
+    if (!b.photo) {
+      return '<div class="media media--portrait media--placeholder" role="img" ' +
+        'aria-label="Место для фотографии: ' + esc(name) + '"></div>';
+    }
+
+    return '<div class="media media--portrait">' +
+      '<img src="' + esc(b.photo) + '" alt="' + esc(photoAlt(b)) + '" width="960" height="1200" loading="lazy">' +
+      '<button class="media__zoom" type="button" data-zoom="' + esc(b.sku) + '" ' +
+        'aria-label="Увеличить фото: ' + esc(name) + '"></button>' +
+    '</div>';
+  }
+
+  function renderCard(b) {
+    const name = bouquetName(b);
+    const composition = Array.isArray(b.composition) && b.composition.length
+      ? esc(b.composition.join(', '))
+      : unknown;
+    const size = b.size ? esc(b.size) : unknown;
+    const price = hasPrice(b)
+      ? '<p class="card__price">' + formatPrice(b.price) + '</p>'
+      : categoryFrom(b.category)
+        ? '<p class="card__price">от ' + formatPrice(categoryFrom(b.category)) + '</p>' +
+          '<p class="card__meta">Цена букета уточняется, указан минимум категории</p>'
+        : '<p class="card__price card__price--unknown">Цена уточняется</p>';
+    const orderHref = ORDER_URL + '?item=' + encodeURIComponent(b.sku) + '#order';
+
+    return '<article class="card product" data-sku="' + esc(b.sku) + '">' +
+      renderMedia(b) +
+      '<div class="card__body">' +
+        '<p class="card__meta">Артикул ' + esc(b.sku) + '</p>' +
+        '<h3 class="card__title">' + esc(name) + '</h3>' +
+        '<dl class="product__facts">' +
+          '<div><dt>Категория</dt><dd>' + esc(categoryLabel(b.category)) + '</dd></div>' +
+          '<div><dt>Состав</dt><dd>' + composition + '</dd></div>' +
+          '<div><dt>Размер</dt><dd>' + size + '</dd></div>' +
+        '</dl>' +
+        price +
+        '<a class="btn" href="' + orderHref + '">Заказать' +
+          '<span class="visually-hidden">: ' + esc(name) + ', артикул ' + esc(b.sku) + '</span></a>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function renderChips(host, items, key) {
+    host.innerHTML = items.map((item) =>
+      '<button class="chip" type="button" data-' + key + '="' + esc(item.id) + '" aria-pressed="false">' +
+        esc(item.label) + '</button>'
+    ).join('');
+  }
+
+  function syncChips() {
+    els.categoryHost.querySelectorAll('[data-category]').forEach((chip) => {
+      chip.setAttribute('aria-pressed', String(chip.dataset.category === state.category));
+    });
+    els.colorHost.querySelectorAll('[data-color]').forEach((chip) => {
+      chip.setAttribute('aria-pressed', String(state.colors.has(chip.dataset.color)));
+    });
+  }
+
+  /* Адрес страницы отражает фильтры: ссылкой можно поделиться. */
+  function syncUrl(price) {
+    const params = new URLSearchParams();
+    if (state.category !== 'all') params.set('category', state.category);
+    if (price.min !== null) params.set('price_min', String(price.min));
+    if (price.max !== null) params.set('price_max', String(price.max));
+    if (state.colors.size) params.set('color', Array.from(state.colors).join(','));
+
+    const query = params.toString();
+    try {
+      history.replaceState(null, '', location.pathname + (query ? '?' + query : ''));
+    } catch (error) {
+      /* Некоторые браузеры запрещают менять адрес у локальных файлов. */
+    }
+  }
+
+  function update() {
+    const price = readPrice();
+    const result = applyFilters(price);
+    const priceOn = price.min !== null || price.max !== null;
+
+    /* Количество найденных */
+    els.count.textContent = 'Найдено букетов: ' + result.shown.length + ' из ' + BOUQUETS.length;
+
+    /* Букеты без данных, которые нельзя проверить фильтром */
+    const notes = [];
+    if (result.skippedPrice) notes.push('без указанной цены: ' + result.skippedPrice);
+    if (result.skippedColor) notes.push('без указанного цвета: ' + result.skippedColor);
+    els.skipped.textContent = notes.length ? 'Не показаны букеты ' + notes.join('; ') + '.' : '';
+    els.skipped.hidden = notes.length === 0;
+
+    /* Карточки и сообщение «ничего не найдено» */
+    els.list.innerHTML = result.shown.map(renderCard).join('');
+    els.empty.hidden = result.shown.length !== 0;
+
+    /* Ошибка в цене */
+    els.priceError.textContent = price.error;
+    [els.priceMin, els.priceMax].forEach((input) => {
+      input.setAttribute('aria-invalid', price.error ? 'true' : 'false');
+    });
+
+    /* Сброс и счётчик активных фильтров */
+    const active = (state.category !== 'all' ? 1 : 0) + (priceOn ? 1 : 0) + (state.colors.size ? 1 : 0);
+    els.reset.setAttribute('aria-disabled', String(active === 0));
+    els.toggle.querySelector('.catalog__toggle-count').textContent = active ? ' (' + active + ')' : '';
+
+    syncChips();
+    syncUrl(price);
+  }
+
+  function resetFilters() {
+    state.category = 'all';
+    state.colors.clear();
+    els.priceMin.value = '';
+    els.priceMax.value = '';
+    update();
+  }
+
+  /* ---------- Увеличенное фото ---------- */
+
+  let zoomTrigger = null;
+
+  function openZoom(sku, trigger) {
+    const b = BOUQUETS.find((item) => item.sku === sku);
+    if (!b || !b.photo || !els.lightbox) return;
+
+    if (typeof els.lightbox.showModal !== 'function') {
+      window.open(b.photo, '_blank', 'noopener');
+      return;
+    }
+
+    zoomTrigger = trigger;
+    const image = els.lightbox.querySelector('.lightbox__img');
+    image.src = b.photo;
+    image.alt = photoAlt(b);
+    els.lightbox.querySelector('.lightbox__caption').textContent =
+      bouquetName(b) + ', артикул ' + b.sku;
+
+    document.documentElement.classList.add('is-locked');
+    els.lightbox.showModal();
+  }
+
+  if (els.lightbox) {
+    els.lightbox.addEventListener('close', () => {
+      document.documentElement.classList.remove('is-locked');
+      if (zoomTrigger) zoomTrigger.focus();
+      zoomTrigger = null;
+    });
+
+    /* Клик по затемнённому фону закрывает окно */
+    els.lightbox.addEventListener('click', (event) => {
+      if (event.target === els.lightbox) els.lightbox.close();
+    });
+
+    els.lightbox.querySelector('[data-close]').addEventListener('click', () => els.lightbox.close());
+  }
+
+  /* ---------- Начальное состояние и события ---------- */
+
+  renderChips(els.categoryHost, [{ id: 'all', label: 'Все' }].concat(CATEGORIES), 'category');
+
+  if (presentColors.length) {
+    renderChips(els.colorHost, presentColors, 'color');
+    els.colorHint.hidden = true;
+  } else {
+    els.colorHost.hidden = true;
+    els.colorHint.hidden = false;
+  }
+
+  if (!anyPrice) {
+    els.priceMin.disabled = true;
+    els.priceMax.disabled = true;
+    els.priceHint.textContent = 'Цены букетов уточняются. Фильтр станет доступен после их добавления.';
+  }
+
+  /* Фильтры из адреса, например catalog.html?category=mono */
+  (function readUrl() {
+    const params = new URLSearchParams(location.search);
+
+    const category = params.get('category');
+    if (CATEGORIES.some((c) => c.id === category)) state.category = category;
+
+    (params.get('color') || '').split(',').forEach((id) => {
+      if (presentColors.some((c) => c.id === id)) state.colors.add(id);
+    });
+
+    if (anyPrice) {
+      const min = params.get('price_min');
+      const max = params.get('price_max');
+      if (min !== null && Number(min) >= 0) els.priceMin.value = Number(min);
+      if (max !== null && Number(max) >= 0) els.priceMax.value = Number(max);
+    }
+  })();
+
+  els.categoryHost.addEventListener('click', (event) => {
+    const chip = event.target.closest('[data-category]');
+    if (!chip) return;
+    state.category = chip.dataset.category;
+    update();
   });
 
-  renderFilters();
-  renderList();
+  els.colorHost.addEventListener('click', (event) => {
+    const chip = event.target.closest('[data-color]');
+    if (!chip) return;
+    const id = chip.dataset.color;
+    if (state.colors.has(id)) state.colors.delete(id); else state.colors.add(id);
+    update();
+  });
+
+  [els.priceMin, els.priceMax].forEach((input) => input.addEventListener('input', update));
+
+  els.panel.addEventListener('submit', (event) => event.preventDefault());
+
+  function handleReset() {
+    if (els.reset.getAttribute('aria-disabled') === 'true' && els.empty.hidden) return;
+    resetFilters();
+    els.count.focus();
+  }
+
+  els.reset.addEventListener('click', handleReset);
+  els.emptyReset.addEventListener('click', handleReset);
+
+  els.toggle.addEventListener('click', () => {
+    const open = els.panel.classList.toggle('is-open');
+    els.toggle.setAttribute('aria-expanded', String(open));
+  });
+
+  els.list.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-zoom]');
+    if (button) openZoom(button.dataset.zoom, button);
+  });
+
+  update();
 })();
