@@ -145,6 +145,17 @@
     align-items: start;
   }
 
+  .split--order {
+    --split-cols: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .split--order .summary {
+    order: 2;
+    position: sticky;
+    top: calc(var(--header-h) + var(--space-5));
+  }
+
   .split--care {
     --split-cols: minmax(0, 3fr) minmax(0, 2fr);
   }

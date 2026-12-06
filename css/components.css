@@ -1326,6 +1326,71 @@ fieldset.field {
   margin-inline: auto;
 }
 
+/* ---------- 13. Форма заказа и контакты ---------- */
+.form__group {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.form__group legend {
+  margin-bottom: var(--space-4);
+  padding: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  font-weight: 500;
+}
+
+.form__help {
+  display: block;
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
+}
+
+.field__optional {
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+/* Состояния формы: ошибки, отправка, приёмник не подключён */
+.form__status[data-state="invalid"],
+.form__status[data-state="error"] {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+.form__status[data-state="sending"] {
+  border-color: var(--color-line-strong);
+}
+
+.form__status[data-state="pending"] {
+  border-color: var(--color-sage);
+  background: var(--tint-sage);
+}
+
+.contact-list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0 0 var(--space-6);
+}
+
+.contact-list dt {
+  font-size: var(--fs-caps);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.contact-list dd {
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-lead);
+}
+
 /* ---------- Уменьшенное движение ---------- */
 @media (prefers-reduced-motion: reduce) {
   *,

@@ -1,19 +1,25 @@
 /* ==========================================================
-   Лепесток 24 — клиентская валидация и отправка форм
+   Лепесток 24 — форма заказа: проверка, данные, отправка
+
+   1. Правила проверки полей.
+   2. Состояния формы и отправка (приёмник пока не подключён).
+   3. Форма заказа на contacts.html: букет, доставка, итог.
 
    Форма: <form data-form="имя-формы" novalidate>
-   Поля с правилами: data-rule="required|phone|email|minlength:N"
+   Поля с правилами: data-rule="required|phone|email|futuredate|minlength:N"
    Ошибки выводятся в элемент .field__error внутри .field,
    состояние ошибки у поля — aria-invalid="true".
+   Правило можно добавлять и убирать у поля на лету.
 
-   Поля с правилами ищутся в момент события, поэтому правило
-   можно добавлять и убирать у поля на лету (см. delivery.js).
+   ПРИЁМНИК ЗАЯВОК НЕ ПОДКЛЮЧЁН. Чтобы подключить: задайте адрес
+   в window.LEPESTOK_CONFIG.endpoint до загрузки form.js или замените
+   sendPayload(). Приёмник должен ответить JSON {"ok": true}; только
+   после этого посетитель попадает на thanks.html. Без адреса форма
+   проверяет данные, ничего не отправляет и честно сообщает об этом.
 
-   Приёмник заявок пока НЕ подключён. Чтобы подключить:
-   задайте адрес в window.LEPESTOK_CONFIG.endpoint (до загрузки
-   form.js) или замените функцию sendPayload(). Пока адреса нет,
-   форма проверяет данные, но ничего не отправляет и честно
-   сообщает об этом посетителю.
+   Зависимости формы заказа (подключаются раньше form.js):
+   catalog.js (LepestokCatalog), builder.js (LepestokBuilder),
+   delivery.js (LepestokDelivery).
    ========================================================== */
 (function () {
   'use strict';
@@ -22,13 +28,37 @@
   var ENDPOINT = config.endpoint || '';
   var RULE_SELECTOR = '[data-rule]';
 
+  /* ---------- 1. Правила проверки ---------- */
   var MESSAGES = {
     required: 'Заполните это поле.',
     phone: 'Укажите телефон в формате +7 900 000-00-00.',
     email: 'Укажите адрес электронной почты в формате name@example.ru.',
     minlength: function (n) { return 'Введите не менее ' + n + ' символов.'; },
-    consent: 'Для отправки необходимо согласие на обработку персональных данных.'
+    consent: 'Для отправки необходимо согласие на обработку персональных данных.',
+    futuredate: 'Выберите дату не раньше завтрашнего дня.'
   };
+
+  /* Только цифры номера: +7 900 000-00-00, 8 (900) 000-00-00 и 900 000-00-00
+     приводятся к 10 цифрам без кода страны; иначе null. */
+  function phoneDigits(value) {
+    if (!/^\+?[0-9\s()\-]+$/.test(value) || value.indexOf('+') > 0) return null;
+    var digits = value.replace(/\D/g, '');
+    if (digits.length === 11 && (digits[0] === '7' || digits[0] === '8') && value.charAt(0) !== '+') {
+      return digits.slice(1);
+    }
+    if (digits.length === 11 && digits[0] === '7') return digits.slice(1);
+    if (digits.length === 10 && value.charAt(0) !== '+') return digits;
+    return null;
+  }
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  /* Завтрашний день в формате ГГГГ-ММ-ДД по местному времени. */
+  function tomorrow() {
+    var d = new Date();
+    d.setDate(d.getDate() + 1);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
 
   function showError(field, message) {
     var wrapper = field.closest('.field');
@@ -58,18 +88,26 @@
           message = isCheckbox ? MESSAGES.consent : MESSAGES.required;
         }
       } else if (value !== '' && value !== false) {
-        if (name === 'phone' && !/^\+?[0-9\s()\-]{10,18}$/.test(value)) {
+        if (name === 'phone' && phoneDigits(value) === null) {
           message = MESSAGES.phone;
         } else if (name === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) {
           message = MESSAGES.email;
         } else if (name === 'minlength' && value.length < Number(arg)) {
           message = MESSAGES.minlength(arg);
+        } else if (name === 'futuredate' && !(/^\d{4}-\d{2}-\d{2}$/.test(value) && value >= tomorrow())) {
+          message = MESSAGES.futuredate;
         }
       }
     }
 
     showError(field, message);
     return !message;
+  }
+
+  /* ---------- 2. Отправка и состояния формы ---------- */
+  function newRequestId() {
+    if (window.crypto && window.crypto.randomUUID) return 'REQ-' + window.crypto.randomUUID();
+    return 'REQ-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   }
 
   function collectPayload(form) {
@@ -81,6 +119,15 @@
         data[key] = value;
       }
     });
+
+    /* Телефоны уходят в одном формате: +7 и 10 цифр. */
+    form.querySelectorAll('[data-normalize="phone"]').forEach(function (field) {
+      var digits = phoneDigits(field.value.trim());
+      data[field.name] = digits ? '+7' + digits : '';
+    });
+
+    data.request_id = form.getAttribute('data-request-id') || newRequestId();
+    form.setAttribute('data-request-id', data.request_id);
     data.form = form.getAttribute('data-form');
     data.page = location.pathname;
     return data;
@@ -97,16 +144,34 @@
       body: JSON.stringify(payload)
     }).then(function (response) {
       if (!response.ok) throw new Error('http-' + response.status);
-      return response;
+      return response.json();
+    }).then(function (answer) {
+      if (!answer || answer.ok !== true) throw new Error('not-accepted');
+      return answer;
     });
   }
 
-  function showStatus(form, text) {
+  /* Состояния блока .form__status (data-state):
+     invalid — есть ошибки в полях;
+     sending — идёт отправка;
+     pending — приёмник не подключён, заявка не отправлена;
+     error — приёмник не принял заявку. */
+  function showStatus(form, state, text) {
     var box = form.querySelector('.form__status');
     if (!box) return;
+    box.setAttribute('data-state', state);
     box.textContent = text;
     box.hidden = false;
   }
+
+  function hideStatus(form) {
+    var box = form.querySelector('.form__status');
+    if (box) { box.hidden = true; box.removeAttribute('data-state'); }
+  }
+
+  /* Дополнительные проверки формы (например, выбран ли букет):
+     функция возвращает текст проблемы или пустую строку. */
+  var extraChecks = {};
 
   function isChoiceField(field) {
     return field.type === 'checkbox' || field.tagName === 'SELECT' || field.type === 'date';
@@ -140,47 +205,230 @@
         if (!validateField(field) && !firstInvalid) firstInvalid = field;
       });
 
-      if (firstInvalid) {
-        showStatus(form, 'Проверьте выделенные поля и попробуйте снова.');
-        firstInvalid.focus();
+      var check = extraChecks[form.getAttribute('data-form')];
+      var problem = check ? check() : '';
+
+      if (firstInvalid || problem) {
+        showStatus(form, 'invalid', problem || 'Проверьте выделенные поля и попробуйте снова.');
+        if (firstInvalid) firstInvalid.focus();
         return;
       }
 
       var submitButton = form.querySelector('[type="submit"]');
       if (submitButton) submitButton.disabled = true;
+      showStatus(form, 'sending', 'Отправляем заказ…');
 
-      sendPayload(collectPayload(form))
+      var payload = collectPayload(form);
+
+      sendPayload(payload)
         .then(function () {
-          location.href = 'thanks.html';
+          location.href = 'thanks.html?order=' + encodeURIComponent(payload.request_id);
         })
         .catch(function (error) {
           if (error.message === 'endpoint-not-configured') {
-            showStatus(form, 'Данные заполнены верно, но приём заявок на сайте пока не подключён. Заявка не отправлена.');
+            showStatus(form, 'pending', 'Данные заполнены верно, но приём заявок на сайте пока не подключён. Заказ не отправлен. Чтобы оформить его сейчас, позвоните нам или напишите в Telegram или WhatsApp: контакты ниже.');
           } else {
-            showStatus(form, 'Не удалось отправить заявку. Попробуйте ещё раз позже.');
+            showStatus(form, 'error', 'Не удалось отправить заказ. Попробуйте ещё раз позже или свяжитесь с нами по контактам ниже.');
           }
         })
         .then(function () {
           if (submitButton) submitButton.disabled = false;
         });
     });
+
+    /* Любое изменение данных снимает прежнее сообщение о состоянии. */
+    form.addEventListener('input', function () { hideStatus(form); });
+    form.addEventListener('change', function () { hideStatus(form); });
+  }
+
+  /* ---------- 3. Форма заказа (contacts.html) ---------- */
+  var DRAFT_KEY = 'lepestok_order';
+  var SKU_PATTERN = /^B-\d{2}$/;
+
+  /* Выбор посетителя (букет, зона, сумма) хранится в sessionStorage, чтобы
+     не потеряться при переходе между страницами. Личные данные не сохраняются. */
+  function loadDraft() {
+    try {
+      var draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || '{}');
+      return draft && typeof draft === 'object' ? draft : {};
+    } catch (error) {
+      return {};
+    }
+  }
+
+  function saveDraft(draft) {
+    try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch (error) { /* хранилище недоступно */ }
+  }
+
+  function money(n) {
+    return n.toLocaleString('ru-RU').replace(/\s/g, ' ') + ' ₽';
+  }
+
+  function initOrderForm(form) {
+    var Catalog = window.LepestokCatalog;
+    var Builder = window.LepestokBuilder;
+    var Delivery = window.LepestokDelivery;
+    if (!Catalog || !Builder || !Delivery) return;
+
+    var el = function (id) { return document.getElementById(id); };
+    var zoneSelect = el('o-zone');
+    var slotSelect = el('o-slot');
+    var dateInput = el('o-date');
+    var addressField = el('o-address-field');
+    var addressInput = el('o-address');
+
+    /* --- Выбор из других страниц: адрес сильнее сохранённого --- */
+    var draft = loadDraft();
+    var params = new URLSearchParams(location.search);
+    var item = params.get('item') || '';
+
+    if (SKU_PATTERN.test(item) && Catalog.find(item)) {
+      draft.item = item;
+      delete draft.custom;
+    } else if (item === Builder.SKU) {
+      var built = Builder.fromQuery(location.search);
+      if (built) {
+        draft.item = Builder.SKU;
+        draft.custom = Builder.toQuery(built);
+      }
+    }
+
+    var zoneParam = params.get('zone') || '';
+    var zoneIds = Delivery.ZONES.concat([Delivery.PICKUP]).map(function (z) { return z.id; });
+    if (zoneIds.indexOf(zoneParam) !== -1) draft.zone = zoneParam;
+    if (params.get('method') === 'pickup') draft.zone = Delivery.PICKUP.id;
+
+    var sumParam = params.get('sum') || '';
+    if (/^\d{1,7}$/.test(sumParam) && Number(sumParam) > 0) draft.sum = Number(sumParam);
+
+    /* --- Списки зон и интервалов из данных доставки --- */
+    zoneSelect.insertAdjacentHTML('beforeend', Delivery.ZONES.concat([Delivery.PICKUP]).map(function (z) {
+      return '<option value="' + z.id + '">' + z.label + ' — ' + (z.price ? money(z.price) : 'бесплатно') + '</option>';
+    }).join(''));
+    slotSelect.insertAdjacentHTML('beforeend', Delivery.SLOTS.map(function (s) {
+      return '<option value="' + s.id + '">' + s.label + '</option>';
+    }).join(''));
+    dateInput.min = tomorrow();
+    if (draft.zone && zoneIds.indexOf(draft.zone) !== -1) zoneSelect.value = draft.zone;
+
+    /* --- Данные о букете --- */
+    function currentBouquet() {
+      if (draft.item === Builder.SKU && draft.custom) {
+        var state = Builder.fromQuery('?' + draft.custom);
+        if (!state) return null;
+        var r = Builder.calc(state);
+        return {
+          sku: Builder.SKU,
+          name: 'Собранный в конструкторе букет',
+          composition: r.items.map(function (i) { return i.label + ' × ' + i.qty; }).join(', ') +
+            (state.greenery ? '; зелень' : '') + '; упаковка: ' + r.wrap.label.toLowerCase(),
+          compositionData: JSON.stringify(Builder.serialize(state)),
+          price: r.total,
+          priceNote: ''
+        };
+      }
+      var b = SKU_PATTERN.test(draft.item || '') ? Catalog.find(draft.item) : null;
+      if (!b) return null;
+      return {
+        sku: b.sku,
+        name: Catalog.bouquetName(b),
+        composition: b.composition && b.composition.length ? [].concat(b.composition).join(', ') : '',
+        compositionData: b.composition && b.composition.length ? [].concat(b.composition).join(', ') : '',
+        price: typeof b.price === 'number' ? b.price : null,
+        priceNote: ''
+      };
+    }
+
+    var summary = {
+      empty: el('order-empty'),
+      list: el('order-summary'),
+      sku: el('os-sku'),
+      name: el('os-name'),
+      composition: el('os-composition'),
+      bouquet: el('os-bouquet'),
+      delivery: el('os-delivery'),
+      total: el('os-total'),
+      change: el('os-change')
+    };
+
+    function setHidden(id, value) { el(id).value = value === null || value === undefined ? '' : String(value); }
+
+    /* Пересчёт сводки и скрытых полей. */
+    function render() {
+      var bouquet = currentBouquet();
+      var zone = zoneSelect.value;
+
+      summary.empty.hidden = Boolean(bouquet);
+      summary.list.hidden = !bouquet;
+      summary.change.textContent = bouquet ? 'Выбрать другой букет' : 'Выбрать букет в каталоге';
+
+      var price = bouquet && bouquet.price !== null ? bouquet.price : null;
+      var priceOwn = price !== null;
+      if (price === null && draft.sum) price = draft.sum;
+
+      var deliveryCost = null;
+      if (zone === Delivery.PICKUP.id) {
+        deliveryCost = 0;
+      } else if (zone && price !== null) {
+        deliveryCost = Delivery.calcDelivery('delivery', zone, price).delivery;
+      }
+      var total = price !== null && deliveryCost !== null ? price + deliveryCost : null;
+
+      if (bouquet) {
+        summary.sku.textContent = bouquet.sku;
+        summary.name.textContent = bouquet.name;
+        summary.composition.textContent = bouquet.composition || 'Уточняется';
+        summary.bouquet.textContent = price === null ? 'Уточняется'
+          : money(price) + (priceOwn ? '' : ' (указана вами в калькуляторе)');
+      }
+      summary.delivery.textContent = deliveryCost === null
+        ? (zone ? 'Уточняется' : 'Выберите зону')
+        : (deliveryCost === 0 ? 'Бесплатно' : money(deliveryCost));
+      summary.total.textContent = total === null ? 'Уточняется' : money(total);
+
+      setHidden('f-item', bouquet ? bouquet.sku : '');
+      setHidden('f-name', bouquet ? bouquet.name : '');
+      setHidden('f-composition', bouquet ? bouquet.compositionData : '');
+      setHidden('f-bouquet-price', price);
+      setHidden('f-delivery-price', deliveryCost);
+      setHidden('f-total', total);
+
+      draft.price = priceOwn ? price : null;
+      draft.zone = zone || draft.zone;
+      saveDraft(draft);
+    }
+
+    /* Адрес нужен только для доставки. */
+    function toggleAddress() {
+      var pickup = zoneSelect.value === Delivery.PICKUP.id;
+      addressField.hidden = pickup;
+      if (pickup) {
+        addressInput.removeAttribute('data-rule');
+        addressInput.value = '';
+        resetField(addressInput);
+      } else {
+        addressInput.setAttribute('data-rule', 'required|minlength:5');
+      }
+    }
+
+    zoneSelect.addEventListener('change', function () {
+      draft.zone = zoneSelect.value;
+      toggleAddress();
+      render();
+    });
+
+    extraChecks.order = function () {
+      return currentBouquet() ? '' : 'Выберите букет в каталоге или соберите его в конструкторе: без букета заказ оформить нельзя.';
+    };
+
+    toggleAddress();
+    render();
   }
 
   window.LepestokForm = { validateField: validateField, resetField: resetField };
 
-  /* Букет, выбранный в каталоге: contacts.html?item=B-07.
-     Принимается только артикул вида B-NN, остальное игнорируется. */
-  (function () {
-    var item = new URLSearchParams(location.search).get('item') || '';
-    var field = document.getElementById('item-field');
-    var note = document.getElementById('chosen-bouquet');
-    var sku = document.getElementById('chosen-bouquet-sku');
-    if (field && note && sku && /^B-\d{2}$/.test(item)) {
-      field.value = item;
-      sku.textContent = item;
-      note.hidden = false;
-    }
-  })();
-
-  document.querySelectorAll('form[data-form]').forEach(initForm);
+  document.querySelectorAll('form[data-form]').forEach(function (form) {
+    if (form.getAttribute('data-form') === 'order') initOrderForm(form);
+    initForm(form);
+  });
 })();

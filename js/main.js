@@ -28,6 +28,8 @@
     phone: '+7 (900) 824-24-24',
     email: 'order@lepestok24.example',
     address: '614102, г. Новоозёрск, ул. Цветочная, д. 24',
+    telegram: 'lepestok24_manager',
+    whatsapp: '79008242424',
     hours: ''
   };
 
@@ -139,6 +141,42 @@
       '</footer>';
   }
 
+  /* Карточка контактов на странице оформления заказа: <div id="contacts-card">.
+     Данные берутся из CONTACTS, поэтому в разметке они не дублируются. */
+  var NEW_TAB = '<span class="visually-hidden"> (откроется в новой вкладке)</span>';
+
+  function renderContactCard() {
+    var host = document.getElementById('contacts-card');
+    if (!host) return;
+
+    var rows = [];
+    if (CONTACTS.phone) {
+      rows.push('<div><dt>Телефон</dt><dd><a href="tel:' + CONTACTS.phone.replace(/[^\d+]/g, '') + '">' + CONTACTS.phone + '</a></dd></div>');
+    }
+    if (CONTACTS.email) {
+      rows.push('<div><dt>Электронная почта</dt><dd><a href="mailto:' + CONTACTS.email + '">' + CONTACTS.email + '</a></dd></div>');
+    }
+    if (CONTACTS.address) {
+      var map = 'https://yandex.ru/maps/?text=' + encodeURIComponent(CONTACTS.address);
+      rows.push('<div><dt>Адрес мастерской</dt><dd>' + CONTACTS.address +
+        '<br><a class="link-arrow" href="' + map + '" target="_blank" rel="noopener noreferrer">Открыть на карте' + NEW_TAB + '</a></dd></div>');
+    }
+    if (CONTACTS.hours) {
+      rows.push('<div><dt>Часы работы</dt><dd>' + CONTACTS.hours + '</dd></div>');
+    }
+
+    var buttons = [];
+    if (CONTACTS.telegram) {
+      buttons.push('<a class="btn btn--ghost" href="https://t.me/' + CONTACTS.telegram + '" target="_blank" rel="noopener noreferrer">Написать в Telegram' + NEW_TAB + '</a>');
+    }
+    if (CONTACTS.whatsapp) {
+      buttons.push('<a class="btn btn--ghost" href="https://wa.me/' + CONTACTS.whatsapp + '" target="_blank" rel="noopener noreferrer">Написать в WhatsApp' + NEW_TAB + '</a>');
+    }
+
+    host.innerHTML = '<dl class="contact-list">' + rows.join('') + '</dl>' +
+      (buttons.length ? '<div class="btn-row">' + buttons.join('') + '</div>' : '');
+  }
+
   /* Кнопки «Скопировать»: <button data-copy="текст" data-copy-status="id">.
      Уведомление выводится в элемент с указанным id (role="status"). */
   function copyText(text) {
@@ -187,4 +225,5 @@
   renderHeader();
   renderFooter();
   initCopyButtons();
+  renderContactCard();
 })();

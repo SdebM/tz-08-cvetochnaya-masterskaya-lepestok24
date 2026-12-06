@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Контакты — Лепесток 24</title>
-  <meta name="description" content="Свяжитесь с цветочной мастерской Лепесток 24: задайте вопрос или уточните детали заказа.">
+  <title>Оформление заказа — Лепесток 24</title>
+  <meta name="description" content="Оформление заказа в Лепесток 24: данные заказчика и получателя, дата, интервал и зона доставки. Контакты мастерской: телефон, e-mail, Telegram, WhatsApp и адрес.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:site_name" content="Лепесток 24">
-  <meta property="og:title" content="Контакты — Лепесток 24">
-  <meta property="og:description" content="Задайте вопрос или уточните детали заказа.">
+  <meta property="og:title" content="Оформление заказа — Лепесток 24">
+  <meta property="og:description" content="Оформите заказ и свяжитесь с мастерской: телефон, e-mail, Telegram и WhatsApp.">
   <meta property="og:image" content="img/og-cover.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -27,75 +27,141 @@
   <main id="main">
     <section class="page-hero">
       <div class="container">
-        <span class="eyebrow">Контакты</span>
-        <h1>Свяжитесь с нами</h1>
-        <p class="lead">Задайте вопрос или уточните детали заказа, и мы ответим вам.</p>
+        <span class="eyebrow">Оформление заказа</span>
+        <h1>Оформите <em>заказ</em></h1>
+        <p class="lead">Укажите ваши данные и параметры доставки. Букет выбирается в каталоге или в конструкторе и переносится сюда автоматически.</p>
       </div>
     </section>
 
-    <section class="section">
+    <section class="section" id="order">
       <div class="container">
-        <p class="note">Телефон, адрес и часы работы будут добавлены после получения данных от мастерской.</p>
+        <div class="split split--order">
+          <aside class="panel summary" id="order-bouquet" aria-labelledby="order-bouquet-title">
+            <h2 id="order-bouquet-title">Ваш букет</h2>
+            <p id="order-empty">Букет пока не выбран.</p>
+            <dl id="order-summary" hidden>
+              <div class="summary__row"><dt>Артикул</dt><dd id="os-sku"></dd></div>
+              <div class="summary__row"><dt>Название</dt><dd id="os-name"></dd></div>
+              <div class="summary__row summary__row--block"><dt>Состав</dt><dd id="os-composition"></dd></div>
+              <div class="summary__row"><dt>Стоимость букета</dt><dd id="os-bouquet"></dd></div>
+              <div class="summary__row"><dt>Стоимость доставки</dt><dd id="os-delivery"></dd></div>
+              <div class="summary__row summary__row--total"><dt>Итого</dt><dd id="os-total"></dd></div>
+            </dl>
+            <div class="btn-row">
+              <a class="link-arrow" id="os-change" href="catalog.html">Выбрать букет в каталоге</a>
+              <a class="link-arrow" href="builder.html">Собрать свой букет</a>
+            </div>
+          </aside>
+
+          <form class="form" data-form="order" novalidate>
+            <input type="hidden" name="item_id" id="f-item">
+            <input type="hidden" name="bouquet_name" id="f-name">
+            <input type="hidden" name="composition" id="f-composition">
+            <input type="hidden" name="bouquet_price" id="f-bouquet-price">
+            <input type="hidden" name="delivery_price" id="f-delivery-price">
+            <input type="hidden" name="total_price" id="f-total">
+
+            <fieldset class="form__group">
+              <legend>Заказчик</legend>
+              <div class="field">
+                <label for="o-name">Ваше имя</label>
+                <input id="o-name" name="name" type="text" autocomplete="name" data-rule="required|minlength:2">
+                <span class="field__error" aria-live="polite"></span>
+              </div>
+              <div class="field">
+                <label for="o-phone">Телефон</label>
+                <input id="o-phone" name="phone" type="tel" autocomplete="tel" placeholder="+7 900 000-00-00" data-rule="required|phone" data-normalize="phone">
+                <span class="field__error" aria-live="polite"></span>
+              </div>
+              <div class="field">
+                <label for="o-email">Электронная почта <span class="field__optional">(необязательно)</span></label>
+                <input id="o-email" name="email" type="email" autocomplete="email" data-rule="email">
+                <span class="field__error" aria-live="polite"></span>
+              </div>
+            </fieldset>
+
+            <fieldset class="form__group">
+              <legend>Получатель</legend>
+              <p class="form__help">Если получатель вы сами, оставьте поля пустыми.</p>
+              <div class="field">
+                <label for="o-rname">Имя получателя <span class="field__optional">(необязательно)</span></label>
+                <input id="o-rname" name="recipient_name" type="text" autocomplete="off">
+                <span class="field__error" aria-live="polite"></span>
+              </div>
+              <div class="field">
+                <label for="o-rphone">Телефон получателя <span class="field__optional">(необязательно)</span></label>
+                <input id="o-rphone" name="recipient_phone" type="tel" autocomplete="off" placeholder="+7 900 000-00-00" data-rule="phone" data-normalize="phone">
+                <span class="field__error" aria-live="polite"></span>
+              </div>
+            </fieldset>
+
+            <fieldset class="form__group">
+              <legend>Доставка</legend>
+              <div class="field">
+                <label for="o-date">Дата доставки</label>
+                <input id="o-date" name="delivery_date" type="date" data-rule="required|futuredate" aria-describedby="o-date-help">
+                <span class="form__help" id="o-date-help">Не раньше завтрашнего дня.</span>
+                <span class="field__error" aria-live="polite"></span>
+              </div>
+              <div class="field">
+                <label for="o-slot">Временной интервал</label>
+                <select id="o-slot" name="delivery_interval" data-rule="required">
+                  <option value="">Выберите интервал</option>
+                </select>
+                <span class="field__error" aria-live="polite"></span>
+              </div>
+              <div class="field">
+                <label for="o-zone">Зона доставки</label>
+                <select id="o-zone" name="delivery_zone" data-rule="required">
+                  <option value="">Выберите зону</option>
+                </select>
+                <span class="field__error" aria-live="polite"></span>
+              </div>
+              <div class="field" id="o-address-field">
+                <label for="o-address">Адрес доставки</label>
+                <input id="o-address" name="address" type="text" autocomplete="street-address" data-rule="required|minlength:5">
+                <span class="field__error" aria-live="polite"></span>
+              </div>
+              <div class="field">
+                <label for="o-comment">Комментарий к заказу <span class="field__optional">(необязательно)</span></label>
+                <textarea id="o-comment" name="comment" maxlength="500"></textarea>
+                <span class="field__error" aria-live="polite"></span>
+              </div>
+              <p class="form__help">Стоимость доставки по зонам и интервалы — на странице <a href="delivery.html">«Доставка»</a>.</p>
+            </fieldset>
+
+            <div class="field field--check">
+              <input id="o-consent" name="consent" type="checkbox" data-rule="required">
+              <label for="o-consent">Я согласен на обработку персональных данных</label>
+              <a class="field__link" href="privacy.html">Политика конфиденциальности</a>
+              <span class="field__error" aria-live="polite"></span>
+            </div>
+
+            <noscript><p class="note">Для оформления заказа необходим JavaScript. Вы можете позвонить нам или написать в мессенджеры: контакты ниже.</p></noscript>
+            <div class="form__status" role="status" hidden></div>
+            <button class="btn" type="submit">Отправить заказ</button>
+          </form>
+        </div>
       </div>
     </section>
 
-    <section class="section section--alt" id="order">
+    <section class="section section--alt" id="contacts">
       <div class="container">
         <div class="section__head">
-          <h2>Напишите нам</h2>
+          <h2>Контакты мастерской</h2>
+          <p class="lead">Позвоните или напишите нам: мы ответим и поможем с заказом.</p>
         </div>
-
-        <form class="form" data-form="contacts" novalidate>
-          <div class="note" id="chosen-bouquet" hidden>
-            <p>Выбранный букет: <strong id="chosen-bouquet-sku"></strong></p>
-            <p id="chosen-bouquet-details" hidden></p>
-            <a class="link-arrow" id="chosen-bouquet-link" href="catalog.html">Выбрать другой букет</a>
-          </div>
-          <input type="hidden" name="item_id" id="item-field">
-          <input type="hidden" name="composition" id="composition-field">
-          <input type="hidden" name="total_price" id="total-field">
-
-          <div class="field">
-            <label for="c-name">Ваше имя</label>
-            <input id="c-name" name="name" type="text" autocomplete="name" data-rule="required|minlength:2">
-            <span class="field__error" aria-live="polite"></span>
-          </div>
-
-          <div class="field">
-            <label for="c-phone">Телефон</label>
-            <input id="c-phone" name="phone" type="tel" autocomplete="tel" placeholder="+7 900 000-00-00" data-rule="required|phone">
-            <span class="field__error" aria-live="polite"></span>
-          </div>
-
-          <div class="field">
-            <label for="c-email">Электронная почта</label>
-            <input id="c-email" name="email" type="email" autocomplete="email" data-rule="email">
-            <span class="field__error" aria-live="polite"></span>
-          </div>
-
-          <div class="field">
-            <label for="c-message">Сообщение</label>
-            <textarea id="c-message" name="message" data-rule="required|minlength:10"></textarea>
-            <span class="field__error" aria-live="polite"></span>
-          </div>
-
-          <div class="field field--check">
-            <input id="c-consent" name="consent" type="checkbox" data-rule="required">
-            <label for="c-consent">Я согласен на обработку персональных данных</label>
-            <a class="field__link" href="privacy.html">Политика конфиденциальности</a>
-            <span class="field__error" aria-live="polite"></span>
-          </div>
-
-          <div class="form__status" role="status" hidden></div>
-          <button class="btn" type="submit">Отправить сообщение</button>
-        </form>
+        <div id="contacts-card"></div>
+        <noscript><p class="note">Телефон +7 (900) 824-24-24, e-mail order@lepestok24.example.</p></noscript>
       </div>
     </section>
   </main>
 
   <div id="site-footer"></div>
   <script src="js/main.js"></script>
+  <script src="js/catalog.js"></script>
   <script src="js/builder.js"></script>
+  <script src="js/delivery.js"></script>
   <script src="js/form.js"></script>
 </body>
 </html>

@@ -7,11 +7,11 @@
       стоимость доставки.
    3. Калькулятор, таблица зон и список интервалов выводятся из
       этих данных; цены в разметке не дублируются.
-   4. Заявка на получение заказа: выбор способа, зоны и интервала
-      синхронизирован с калькулятором.
+   4. Переход к оформлению: ссылка «Оформить заказ» передаёт способ,
+      зону и сумму в форму заказа (contacts.html), а сумма букета,
+      выбранного ранее, подставляется в калькулятор.
 
-   Подключается после form.js: правила и сброс ошибок
-   обслуживает общий модуль LepestokForm.
+   Данные зон и интервалов использует и форма заказа (form.js).
    ========================================================== */
 (function () {
   'use strict';
@@ -25,6 +25,9 @@
     { id: 'south', label: 'Южный район', price: 450 },
     { id: 'suburb', label: 'Пригород', price: 700 }
   ];
+
+  /* Самовывоз в форме заказа выбирается тем же списком, что и зона. */
+  const PICKUP = { id: 'pickup', label: 'Самовывоз', price: 0 };
 
   /* Интервалы по два часа с 09:00 до 21:00. */
   const SLOT_START = 9;
@@ -90,6 +93,7 @@
   const outDelivery = document.getElementById('calc-out-delivery');
   const outTotal = document.getElementById('calc-out-total');
   const outHint = document.getElementById('calc-hint');
+  const orderLink = document.getElementById('calc-order');
 
   const zoneOptions = (withPrice) => ZONES.map((z) => (
     '<option value="' + z.id + '">' + z.label + (withPrice ? ' — ' + formatPrice(z.price) : '') + '</option>'
@@ -107,6 +111,18 @@
     outDelivery.textContent = r.delivery === null ? '—' : (r.delivery === 0 ? 'Бесплатно' : formatPrice(r.delivery));
     outTotal.textContent = r.total === null ? '—' : formatPrice(r.total);
     outHint.textContent = r.reason || r.hint;
+
+    if (orderLink) {
+      const params = new URLSearchParams();
+      params.set('zone', isPickup ? PICKUP.id : calcZone.value);
+      if (r.bouquet) params.set('sum', String(r.bouquet));
+      if (isPickup || calcZone.value) {
+        orderLink.href = 'contacts.html?' + params.toString() + '#order';
+      } else {
+        params.delete('zone');
+        orderLink.href = 'contacts.html' + (r.bouquet ? '?' + params.toString() : '') + '#order';
+      }
+    }
   }
 
   if (calcMethod && calcZone && calcSum) {
@@ -141,71 +157,20 @@
     slotsHost.innerHTML = SLOTS.map((s) => '<li>' + s.label + '</li>').join('');
   }
 
-  /* ---------- 4. Заявка на получение заказа ---------- */
-  const dateInput = document.getElementById('delivery-date');
-  const methodSelect = document.getElementById('delivery-method');
-  const deliveryOnly = document.getElementById('delivery-only');
-  const addressInput = document.getElementById('delivery-address');
-  const zoneSelect = document.getElementById('delivery-zone');
-  const slotSelect = document.getElementById('delivery-slot');
-
-  /* Дата получения — не раньше завтрашнего дня (ТЗ, раздел 3.3). */
-  if (dateInput) {
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    dateInput.min = tomorrow.getFullYear() + '-' + pad(tomorrow.getMonth() + 1) + '-' + pad(tomorrow.getDate());
-  }
-
-  if (zoneSelect) zoneSelect.insertAdjacentHTML('beforeend', zoneOptions(false));
-  if (slotSelect) {
-    slotSelect.insertAdjacentHTML('beforeend', SLOTS.map((s) => (
-      '<option value="' + s.id + '">' + s.label + '</option>'
-    )).join(''));
-  }
-
-  const RULES = [
-    [addressInput, 'required|minlength:5'],
-    [zoneSelect, 'required'],
-    [slotSelect, 'required']
-  ];
-
-  function toggleDeliveryFields() {
-    const isDelivery = methodSelect.value === 'delivery';
-    deliveryOnly.hidden = !isDelivery;
-
-    RULES.forEach(([field, rule]) => {
-      if (!field) return;
-      if (isDelivery) {
-        field.setAttribute('data-rule', rule);
-      } else {
-        field.removeAttribute('data-rule');
-        field.value = '';
-        window.LepestokForm.resetField(field);
-      }
-    });
-  }
-
-  if (methodSelect && deliveryOnly) {
-    methodSelect.addEventListener('change', toggleDeliveryFields);
-    toggleDeliveryFields();
-  }
-
-  /* Способ и зона в калькуляторе и в заявке совпадают: выбор в одном
-     месте повторяется в другом (пустое значение заявки калькулятор не меняет). */
-  function link(a, b) {
-    if (!a || !b) return;
-    a.addEventListener('change', () => {
-      if (a.value === '' || a.value === b.value) return;
-      b.value = a.value;
-      b.dispatchEvent(new Event('change', { bubbles: true }));
-    });
-  }
-  link(calcMethod, methodSelect);
-  link(methodSelect, calcMethod);
-  link(calcZone, zoneSelect);
-  link(zoneSelect, calcZone);
+  /* Букет, выбранный ранее (каталог, конструктор), подставляет свою цену. */
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!calcSum || calcSum.value !== '') return;
+    try {
+      const draft = JSON.parse(sessionStorage.getItem('lepestok_order') || '{}');
+      const known = toSum(draft.price || draft.sum || 0);
+      if (known) calcSum.value = String(known);
+      if (draft.zone === 'pickup') calcMethod.value = 'pickup';
+      else if (ZONES.some((z) => z.id === draft.zone)) calcZone.value = draft.zone;
+    } catch (error) { /* хранилище недоступно: калькулятор работает без подстановки */ }
+    renderCalc();
+  });
 
   renderCalc();
 
-  window.LepestokDelivery = { calcDelivery, ZONES, SLOTS, FREE_FROM };
+  window.LepestokDelivery = { calcDelivery, ZONES, PICKUP, SLOTS, FREE_FROM };
 })();

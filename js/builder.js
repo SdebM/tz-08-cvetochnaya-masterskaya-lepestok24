@@ -5,7 +5,8 @@
    2. Расчёт: calc() — единственное место, где считается цена.
    3. Передача: serialize() / toQuery() / fromQuery().
    4. Страница builder.html: интерфейс.
-   5. Страница contacts.html: приём собранного букета (item=CUSTOM).
+   Форму заказа (contacts.html) обслуживает form.js: он читает
+   собранный букет через window.LepestokBuilder.
 
    Цена букета = цветы + зелень + упаковка.
    Зелень добавляется один раз на букет и в число стеблей не входит.
@@ -290,38 +291,8 @@
     render();
   }
 
-  /* ---------- 5. contacts.html ---------- */
-  function initOrderForm() {
-    const field = document.getElementById('item-field');
-    const note = document.getElementById('chosen-bouquet');
-    const sku = document.getElementById('chosen-bouquet-sku');
-    const details = document.getElementById('chosen-bouquet-details');
-    const link = document.getElementById('chosen-bouquet-link');
-    const composition = document.getElementById('composition-field');
-    const total = document.getElementById('total-field');
-    if (!field || !note || !sku || !details || !link || !composition || !total) return;
-
-    const state = fromQuery(location.search);
-    if (!state) return;
-
-    const r = calc(state);
-    field.value = SKU;
-    composition.value = JSON.stringify(serialize(state));
-    total.value = String(r.total);
-
-    sku.textContent = SKU + ' — собранный вами букет';
-    details.textContent = r.items.map((i) => i.label + ' × ' + i.qty).join(', ') +
-      (state.greenery ? '; зелень' : '') + '; упаковка: ' + r.wrap.label.toLowerCase() +
-      '. Итого: ' + formatPrice(r.total) + '.';
-    details.hidden = false;
-    link.textContent = 'Изменить состав';
-    link.href = 'builder.html?' + toQuery(state);
-    note.hidden = false;
-  }
-
   window.LepestokBuilder = { calc, serialize, toQuery, fromQuery, MIN_STEMS, MAX_STEMS, SKU };
 
   const builderForm = document.getElementById('builder-form');
   if (builderForm) initBuilder(builderForm);
-  initOrderForm();
 })();

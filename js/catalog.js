@@ -83,6 +83,13 @@
   ];
   /* BOUQUETS:END */
 
+  /* Данные для других страниц (форма заказа находит букет по артикулу). */
+  window.LepestokCatalog = {
+    find: (sku) => BOUQUETS.find((b) => b.sku === sku) || null,
+    bouquetName: (b) => b.name || 'Букет ' + b.sku,
+    categoryLabel: (id) => (CATEGORIES.find((c) => c.id === id) || {}).label || ''
+  };
+
   /* ---------- Элементы страницы ---------- */
 
   const els = {
