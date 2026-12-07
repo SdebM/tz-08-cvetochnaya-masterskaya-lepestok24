@@ -50,7 +50,9 @@
       return digits.slice(1);
     }
     if (digits.length === 11 && digits[0] === '7') return digits.slice(1);
-    if (digits.length === 10 && value.charAt(0) !== '+') return digits;
+    /* Десять цифр без кода страны — только мобильный номер (начинается с 9):
+       так «8 900 123-45-6» с пропущенной цифрой не принимается за номер. */
+    if (digits.length === 10 && value.charAt(0) !== '+' && digits[0] === '9') return digits;
     return null;
   }
 
