@@ -44,7 +44,7 @@
 .logo span {
   font-style: italic;
   font-weight: 500;
-  color: var(--color-rose);
+  color: var(--color-rose-text);
 }
 
 .logo:hover {
@@ -139,7 +139,7 @@
 }
 
 .nav__link:hover {
-  color: var(--color-rose);
+  color: var(--color-rose-text);
 }
 
 .nav__link:hover::after {
@@ -151,7 +151,7 @@
 }
 
 .nav__link[aria-current="page"] {
-  color: var(--color-rose);
+  color: var(--color-rose-text);
 }
 
 .nav__link[aria-current="page"]::after {
@@ -206,7 +206,7 @@
 /* Контурная кнопка */
 .btn--ghost {
   --btn-bg: transparent;
-  --btn-fg: var(--color-rose);
+  --btn-fg: var(--color-rose-text);
   --btn-border: var(--color-rose);
 }
 
@@ -364,7 +364,7 @@
   }
 
   .card:not(.product):hover .card__title {
-    color: var(--color-rose);
+    color: var(--color-rose-text);
   }
 }
 
@@ -606,7 +606,7 @@ fieldset.field {
   font-size: 2.25rem;
   font-style: italic;
   line-height: 1;
-  color: var(--color-rose);
+  color: var(--color-rose-text);
 }
 
 .steps strong {
@@ -1156,7 +1156,7 @@ fieldset.field {
   font-family: var(--font-heading);
   font-size: var(--fs-h3);
   font-weight: 600;
-  color: var(--color-rose);
+  color: var(--color-rose-text);
 }
 
 /* Нижняя панель с итогом: только на узких экранах (см. responsive.css) */
@@ -1442,7 +1442,7 @@ fieldset.field {
 .toc__list li:not(:last-child) a::before {
   content: counter(toc) ".";
   min-width: 1.5rem;
-  color: var(--color-rose);
+  color: var(--color-rose-text);
   font-weight: 600;
 }
 
@@ -1452,7 +1452,7 @@ fieldset.field {
 }
 
 .toc__list a:hover {
-  color: var(--color-rose);
+  color: var(--color-rose-text);
 }
 
 .policy {
@@ -1539,7 +1539,7 @@ fieldset.field {
 }
 
 .error-page h1 em {
-  color: var(--color-rose);
+  color: var(--color-rose-text);
 }
 
 /* ---------- Уменьшенное движение ---------- */

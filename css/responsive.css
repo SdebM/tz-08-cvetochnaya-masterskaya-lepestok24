@@ -38,6 +38,16 @@
     gap: var(--space-8);
   }
 
+  /* Форма и боковая панель (конструктор, калькулятор, заказ, политика)
+     остаются в одну колонку до 1024 px: в две колонки им тесно. */
+  .split--builder,
+  .split--calc,
+  .split--order,
+  .split--policy {
+    --split-cols: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
   .split--top {
     align-items: start;
   }

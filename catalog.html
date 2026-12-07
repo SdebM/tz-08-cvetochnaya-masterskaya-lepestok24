@@ -37,6 +37,7 @@
       <div class="container">
         <div class="catalog">
           <aside class="catalog__filters" aria-label="Фильтры каталога">
+            <h2 class="visually-hidden">Фильтры</h2>
             <button class="btn btn--ghost catalog__toggle" id="filters-toggle" type="button" aria-expanded="false" aria-controls="filters-panel">Фильтры<span class="catalog__toggle-count"></span></button>
 
             <form class="filters-panel" id="filters-panel" novalidate>
@@ -75,6 +76,7 @@
             <p class="catalog__count" id="catalog-count" role="status" aria-live="polite" tabindex="-1"></p>
             <p class="catalog__hint" id="catalog-skipped" hidden></p>
 
+            <h2 class="visually-hidden">Букеты</h2>
             <div class="grid catalog__grid" id="catalog-list"></div>
 
             <div class="empty-state" id="catalog-empty" hidden>
@@ -94,7 +96,7 @@
     <dialog class="lightbox on-dark" id="lightbox" aria-label="Увеличенное фото букета">
       <div class="lightbox__inner">
         <button class="btn btn--light lightbox__close" type="button" data-close autofocus>Закрыть</button>
-        <img class="lightbox__img" src="" alt="">
+        <img class="lightbox__img" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
         <p class="lightbox__caption"></p>
       </div>
     </dialog>

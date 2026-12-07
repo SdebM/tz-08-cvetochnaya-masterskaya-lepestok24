@@ -19,6 +19,8 @@
 
   /* Производные от фирменных цветов */
   --color-rose-hover: #A93468;
+  /* Розовый для текста: основной #C2407A на тонированных фонах даёт контраст ниже 4,5:1 */
+  --color-rose-text: #A93468;
   --color-rose-active: #8F2C58;
   --color-surface: #FFFFFF;
   --color-text: var(--color-graphite);
@@ -177,7 +179,7 @@ h2 em,
 h3 em {
   font-style: italic;
   font-weight: 500;
-  color: var(--color-rose);
+  color: var(--color-rose-text);
 }
 
 p {
@@ -185,14 +187,14 @@ p {
 }
 
 a {
-  color: var(--color-rose);
+  color: var(--color-rose-text);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
   transition: color var(--dur) var(--ease);
 }
 
 a:hover {
-  color: var(--color-rose-hover);
+  color: var(--color-rose-active);
 }
 
 a:active {
@@ -233,7 +235,7 @@ ol {
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--color-rose);
+  color: var(--color-rose-text);
 }
 
 .eyebrow::before {
