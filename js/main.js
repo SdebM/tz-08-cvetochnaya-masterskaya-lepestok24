@@ -193,6 +193,10 @@
             '</nav>' +
             contacts +
           '</div>' +
+          '<div class="footer-social" role="group" aria-labelledby="footer-social-title">' +
+            '<h2 class="site-footer__heading" id="footer-social-title">Подписывайтесь на нас</h2>' +
+            '<ul class="footer-social__list" id="footer-social"></ul>' +
+          '</div>' +
           '<p class="site-footer__copy">© ' + new Date().getFullYear() + ' Лепесток 24. Все права защищены.</p>' +
         '</div>' +
       '</footer>';
@@ -251,19 +255,24 @@
      без адреса не выводится. Telegram берётся из CONTACTS. Адрес YouTube
      с кириллицей кодируется для ссылки. */
   var SOCIALS = [
-    { label: 'Telegram', url: 'https://t.me/' + CONTACTS.telegram },
-    { label: 'Instagram', url: 'https://www.instagram.com/citrus_astra/' },
-    { label: 'ВКонтакте', url: 'https://vk.ru/id21835746' },
-    { label: 'YouTube', url: encodeURI('https://www.youtube.com/@СергейМуравьев-ш6ш') }
+    { label: 'Telegram', subscribe: 'Подписаться в Telegram', url: 'https://t.me/' + CONTACTS.telegram },
+    { label: 'Instagram', subscribe: 'Подписаться в Instagram', url: 'https://www.instagram.com/citrus_astra/' },
+    { label: 'ВКонтакте', subscribe: 'Подписаться во ВКонтакте', url: 'https://vk.ru/id21835746' },
+    { label: 'YouTube', subscribe: 'Подписаться на YouTube', url: encodeURI('https://www.youtube.com/@СергейМуравьев-ш6ш') }
   ];
+
+  /* Кнопки подписки; используются в подвале и на странице благодарности. */
+  function renderSubscribeLinks(buttonClass) {
+    return SOCIALS.filter(function (item) { return item.url; }).map(function (item) {
+      return '<li><a class="' + buttonClass + '" href="' + item.url + '" target="_blank" rel="noopener noreferrer">' +
+        item.subscribe + NEW_TAB + '</a></li>';
+    }).join('');
+  }
 
   function renderSocials() {
     var host = document.getElementById('social-links');
     if (!host) return;
-    host.innerHTML = SOCIALS.filter(function (item) { return item.url; }).map(function (item) {
-      return '<li><a class="btn btn--ghost" href="' + item.url + '" target="_blank" rel="noopener noreferrer">' +
-        item.label + NEW_TAB + '</a></li>';
-    }).join('');
+    host.innerHTML = renderSubscribeLinks('btn btn--ghost');
   }
 
   /* Кнопки «Скопировать»: <button data-copy="текст" data-copy-status="id">.
@@ -319,6 +328,8 @@
   initCopyButtons();
   renderContactCard();
   renderSocials();
+  var footerSocial = document.getElementById('footer-social');
+  if (footerSocial) footerSocial.innerHTML = renderSubscribeLinks('btn btn--ghost btn--on-dark');
   fillContacts();
   initBackLinks();
 })();

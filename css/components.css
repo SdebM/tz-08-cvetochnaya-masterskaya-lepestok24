@@ -751,6 +751,39 @@ fieldset.field {
   padding-block: var(--space-2);
 }
 
+/* Подписка на соцсети в подвале */
+.footer-social {
+  margin-top: var(--space-6);
+}
+
+.footer-social .site-footer__heading {
+  margin-bottom: var(--space-3);
+}
+
+.footer-social__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer .btn--on-dark {
+  --btn-bg: transparent;
+  --btn-fg: var(--color-cream);
+  --btn-border: var(--color-cream);
+  color: var(--btn-fg);
+}
+
+.site-footer .btn--on-dark:hover,
+.site-footer .btn--on-dark:active {
+  --btn-bg: var(--color-cream);
+  --btn-fg: var(--color-graphite);
+  --btn-border: var(--color-cream);
+  color: var(--btn-fg);
+}
+
 .site-footer__copy {
   margin: var(--space-7) 0 0;
   padding-top: var(--space-5);

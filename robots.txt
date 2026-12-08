@@ -2,5 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /thanks.html
 
-# После публикации добавьте строку с адресом карты сайта, например:
-# Sitemap: https://адрес-сайта/sitemap.xml
+Sitemap: https://cvetochnaya-masterskaya-lepestok24.vercel.app/sitemap.xml
