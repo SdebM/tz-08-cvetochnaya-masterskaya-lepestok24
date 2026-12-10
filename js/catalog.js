@@ -47,7 +47,7 @@
        size         размер, строка или null (например, «Высота 50 см»);
        price        цена в рублях, число или null;
        colors       цвета, массив id из COLORS (пустой массив — не указаны);
-       photo        путь к фото, например 'img/catalog/B-01.jpg', или null;
+       photo        путь к фото, например 'img/catalog/B-01.jpeg', или null;
        photoAlt     описание фото (необязательно, иначе строится из названия).
 
      ВАЖНО: значения null означают «данных нет». Они выводятся как
@@ -56,30 +56,30 @@
      его нужно подтвердить у менеджера. */
   /* BOUQUETS:START */
   const BOUQUETS = [
-    { sku: 'B-01', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: null },
-    { sku: 'B-02', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: null },
-    { sku: 'B-03', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: null },
-    { sku: 'B-04', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: null },
-    { sku: 'B-05', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: null },
-    { sku: 'B-06', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: null },
-    { sku: 'B-07', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: null },
-    { sku: 'B-08', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: null },
-    { sku: 'B-09', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: null },
-    { sku: 'B-10', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: null },
-    { sku: 'B-11', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: null },
-    { sku: 'B-12', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: null },
-    { sku: 'B-13', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: null },
-    { sku: 'B-14', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: null },
-    { sku: 'B-15', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: null },
-    { sku: 'B-16', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: null },
-    { sku: 'B-17', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: null },
-    { sku: 'B-18', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: null },
-    { sku: 'B-19', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: null },
-    { sku: 'B-20', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: null },
-    { sku: 'B-21', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: null },
-    { sku: 'B-22', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: null },
-    { sku: 'B-23', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: null },
-    { sku: 'B-24', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: null }
+    { sku: 'B-01', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-01.jpeg' },
+    { sku: 'B-02', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-02.jpeg' },
+    { sku: 'B-03', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-03.jpeg' },
+    { sku: 'B-04', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-04.jpeg' },
+    { sku: 'B-05', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-05.jpeg' },
+    { sku: 'B-06', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-06.jpeg' },
+    { sku: 'B-07', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-07.jpeg' },
+    { sku: 'B-08', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-08.jpeg' },
+    { sku: 'B-09', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-09.jpeg' },
+    { sku: 'B-10', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-10.jpeg' },
+    { sku: 'B-11', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-11.jpeg' },
+    { sku: 'B-12', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-12.jpeg' },
+    { sku: 'B-13', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-13.jpeg' },
+    { sku: 'B-14', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-14.jpeg' },
+    { sku: 'B-15', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-15.jpeg' },
+    { sku: 'B-16', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-16.jpeg' },
+    { sku: 'B-17', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-17.jpeg' },
+    { sku: 'B-18', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-18.jpeg' },
+    { sku: 'B-19', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-19.jpeg' },
+    { sku: 'B-20', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-20.jpeg' },
+    { sku: 'B-21', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-21.jpeg' },
+    { sku: 'B-22', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-22.jpeg' },
+    { sku: 'B-23', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-23.jpeg' },
+    { sku: 'B-24', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-24.jpeg' }
   ];
   /* BOUQUETS:END */
 
