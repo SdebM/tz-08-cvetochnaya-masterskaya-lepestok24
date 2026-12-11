@@ -27,10 +27,10 @@
      пути — разметка и код не изменятся. Промты для реальной съёмки или
      генерации — в docs/img-prompts.md. */
   const FLOWERS = [
-    { id: 'rose', label: 'Розы', price: 190, photo: 'img/builder/rose.jpg', photoAlt: 'Роза' },
-    { id: 'peony-rose', label: 'Пионовидные розы', price: 260, photo: 'img/builder/peony-rose.jpg', photoAlt: 'Пионовидная роза' },
-    { id: 'chrysanthemum', label: 'Хризантемы', price: 150, photo: 'img/builder/chrysanthemum.jpg', photoAlt: 'Хризантема' },
-    { id: 'eustoma', label: 'Эустома', price: 220, photo: 'img/builder/eustoma.jpg', photoAlt: 'Эустома' }
+    { id: 'rose', label: 'Розы', price: 190, photo: 'img/catalog/B-25.jpeg', photoAlt: 'Розы' },
+    { id: 'peony-rose', label: 'Пионовидные розы', price: 260, photo: 'img/catalog/B-26.jpeg', photoAlt: 'Пионовидные розы' },
+    { id: 'chrysanthemum', label: 'Хризантемы', price: 150, photo: 'img/catalog/B-27.jpeg', photoAlt: 'Хризантемы' },
+    { id: 'eustoma', label: 'Эустома', price: 220, photo: 'img/catalog/B-28.jpeg', photoAlt: 'Эустома' }
   ];
   const GREENERY = { label: 'Зелень', price: 300 };
   const WRAPS = [
