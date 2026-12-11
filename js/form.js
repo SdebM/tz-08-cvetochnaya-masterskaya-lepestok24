@@ -77,11 +77,16 @@
     showError(field, '');
   }
 
-  function validateField(field) {
+  /* reportErrors (необязательно) — true только при попытке отправки формы:
+     тогда ошибка поля сообщается событием lepestok:form_error (GA4,
+     js/analytics.js). При проверке на лету (уход из поля, ввод) событие
+     не отправляется, иначе оно дублировалось бы на каждое нажатие клавиши. */
+  function validateField(field, reportErrors) {
     var rules = (field.getAttribute('data-rule') || '').split('|').filter(Boolean);
     var isCheckbox = field.type === 'checkbox';
     var value = isCheckbox ? field.checked : field.value.trim();
     var message = '';
+    var errorType = '';
 
     for (var i = 0; i < rules.length && !message; i++) {
       var parts = rules[i].split(':');
@@ -91,18 +96,29 @@
       if (name === 'required') {
         if (isCheckbox ? !value : value === '') {
           message = isCheckbox ? MESSAGES.consent : MESSAGES.required;
+          errorType = isCheckbox ? 'consent' : 'required';
         }
       } else if (value !== '' && value !== false) {
         if (name === 'phone' && phoneDigits(value) === null) {
           message = MESSAGES.phone;
+          errorType = 'phone';
         } else if (name === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) {
           message = MESSAGES.email;
+          errorType = 'email';
         } else if (name === 'minlength' && value.length < Number(arg)) {
           message = MESSAGES.minlength(arg);
+          errorType = 'minlength';
         } else if (name === 'futuredate' && !(/^\d{4}-\d{2}-\d{2}$/.test(value) && value >= tomorrow())) {
           message = MESSAGES.futuredate;
+          errorType = 'futuredate';
         }
       }
+    }
+
+    if (message && reportErrors) {
+      document.dispatchEvent(new CustomEvent('lepestok:form_error', {
+        detail: { field_name: field.name || field.id || '', error_type: errorType }
+      }));
     }
 
     showError(field, message);
@@ -207,7 +223,7 @@
 
       var firstInvalid = null;
       form.querySelectorAll(RULE_SELECTOR).forEach(function (field) {
-        if (!validateField(field) && !firstInvalid) firstInvalid = field;
+        if (!validateField(field, true) && !firstInvalid) firstInvalid = field;
       });
 
       var check = extraChecks[form.getAttribute('data-form')];
@@ -227,6 +243,15 @@
 
       sendPayload(payload)
         .then(function (answer) {
+          /* Заявка принята приёмником ({"ok": true}) — это и есть лид для GA4.
+             Личные данные (имя, телефон, e-mail) в событие не передаются. */
+          document.dispatchEvent(new CustomEvent('lepestok:generate_lead', {
+            detail: {
+              lead_item_id: payload.item_id || '',
+              lead_zone: payload.delivery_zone || '',
+              value: Number(payload.total_price) || undefined
+            }
+          }));
           /* Номер заказа: тот, что вернул приёмник (order_id), иначе номер
              заявки request_id, который форма создала сама (ТЗ, раздел 6). */
           var number = answer && typeof answer.order_id === 'string' && ORDER_NUMBER.test(answer.order_id)
@@ -242,6 +267,9 @@
             showStatus(form, 'pending', 'Данные заполнены верно, но приём заявок на сайте пока не подключён. Заказ не отправлен. Чтобы оформить его сейчас, позвоните нам или напишите в Telegram или WhatsApp: контакты ниже.');
           } else {
             showStatus(form, 'error', 'Не удалось отправить заказ. Попробуйте ещё раз позже или свяжитесь с нами по контактам ниже.');
+            document.dispatchEvent(new CustomEvent('lepestok:form_error', {
+              detail: { field_name: '', error_type: 'server' }
+            }));
           }
         })
         .then(function () {

@@ -1052,14 +1052,31 @@ fieldset.field {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-3);
   padding-block: var(--space-3);
   border-bottom: 1px solid var(--color-line);
+}
+
+/* Фото цветка: небольшая квадратная миниатюра, кликабельна (окно
+   увеличенного фото — общее с каталогом, см. js/main.js). */
+.builder-row__media {
+  flex: none;
+  width: 56px;
+  border-radius: var(--radius-s);
+}
+
+.builder-row__media .media__zoom::after {
+  right: 2px;
+  bottom: 2px;
+  width: 22px;
+  height: 22px;
+  font-size: 1rem;
 }
 
 .builder-row__info {
   display: grid;
   min-width: 0;
+  flex: 1;
 }
 
 .builder-row__name {

@@ -3,6 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Google tag (gtag.js) — GA4, ресурс G-Q22F5WBZBR -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-Q22F5WBZBR"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-Q22F5WBZBR');
+  </script>
   <title>Собрать букет — Лепесток 24</title>
   <meta name="description" content="Конструктор букета Лепесток 24: выберите розы, пионовидные розы, хризантемы или эустому, зелень и упаковку. Стоимость пересчитывается сразу.">
   <meta property="og:type" content="website">
@@ -66,7 +74,7 @@
             <h2 id="summary-title">Ваш выбор</h2>
             <dl id="builder-summary"></dl>
             <p class="builder__hint" id="builder-hint" role="status"></p>
-            <button class="btn btn--block builder__order" type="submit" form="builder-form" aria-disabled="true">Заказать</button>
+            <button class="btn btn--block builder__order" type="submit" form="builder-form" aria-disabled="true" data-event="cta_click" data-button-name="builder_order" data-page-section="builder">Заказать</button>
           </aside>
         </div>
       </div>
@@ -77,12 +85,13 @@
         <span class="builder-bar__label">Итого</span>
         <strong id="bar-total">0 ₽</strong>
       </div>
-      <button class="btn builder__order" type="submit" form="builder-form" aria-disabled="true">Заказать</button>
+      <button class="btn builder__order" type="submit" form="builder-form" aria-disabled="true" data-event="cta_click" data-button-name="builder_order" data-page-section="builder">Заказать</button>
     </div>
   </main>
 
   <div id="site-footer"></div>
   <script src="js/main.js"></script>
+  <script src="js/analytics.js"></script>
   <script src="js/builder.js"></script>
 </body>
 </html>

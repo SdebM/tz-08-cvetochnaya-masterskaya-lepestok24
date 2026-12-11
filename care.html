@@ -3,6 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Google tag (gtag.js) — GA4, ресурс G-Q22F5WBZBR -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-Q22F5WBZBR"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-Q22F5WBZBR');
+  </script>
   <title>Уход за цветами — Лепесток 24</title>
   <meta name="description" content="Как ухаживать за срезанными цветами: семь практических правил, памятка в формате PDF и промокод MAMA10.">
   <meta property="og:type" content="website">
@@ -50,9 +58,9 @@
 
           <figure class="care__figure">
             <div class="media media--portrait">
-              <img src="img/catalog/B-08.jpeg" width="2048" height="2048" loading="lazy" alt="Букет цветов в нежно-фиолетовых оттенках">
+              <img src="img/care-vase.jpg" width="960" height="1200" loading="lazy" alt="Иллюстрация: розовые цветы в тёмной вазе с чистой водой на фоне арки шалфейного цвета">
             </div>
-            <figcaption class="text-small text-muted">Букет цветов.</figcaption>
+            <figcaption class="text-small text-muted">Иллюстрация: цветы в чистой вазе.</figcaption>
           </figure>
         </div>
 
@@ -74,7 +82,7 @@
             <p>Скидка 10 % на букеты ко Дню матери. Укажите промокод в сообщении при оформлении заказа.</p>
             <div class="promo">
               <code class="promo__code" id="promo-code">MAMA10</code>
-              <button class="btn" type="button" data-copy="MAMA10" data-copy-label="Промокод" data-copy-note="Его можно вставить в сообщение при заказе." data-copy-status="promo-status" aria-describedby="promo-status">Скопировать</button>
+              <button class="btn" type="button" data-copy="MAMA10" data-copy-label="Промокод" data-copy-note="Его можно вставить в сообщение при заказе." data-copy-status="promo-status" aria-describedby="promo-status" data-event="promo_copy">Скопировать</button>
             </div>
             <p class="copy-status" id="promo-status" role="status" aria-live="polite"></p>
           </div>
@@ -87,7 +95,7 @@
         <div class="care__cta">
           <h2>Подберите букет</h2>
           <p class="lead">В каталоге вы найдёте букеты для мамы, партнёра и коллеги.</p>
-          <a class="btn" href="catalog.html">В каталог</a>
+          <a class="btn" href="catalog.html" data-event="cta_click" data-button-name="care_catalog" data-page-section="care">В каталог</a>
         </div>
       </div>
     </section>
@@ -95,5 +103,6 @@
 
   <div id="site-footer"></div>
   <script src="js/main.js"></script>
+  <script src="js/analytics.js"></script>
 </body>
 </html>

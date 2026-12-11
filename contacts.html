@@ -3,6 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Google tag (gtag.js) — GA4, ресурс G-Q22F5WBZBR -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-Q22F5WBZBR"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-Q22F5WBZBR');
+  </script>
   <title>Оформление заказа — Лепесток 24</title>
   <meta name="description" content="Оформление заказа в Лепесток 24: данные заказчика и получателя, дата, интервал и зона доставки. Контакты мастерской: телефон, e-mail, Telegram, WhatsApp и адрес.">
   <meta property="og:type" content="website">
@@ -55,7 +63,7 @@
             </div>
           </aside>
 
-          <form class="form" data-form="order" novalidate>
+          <form class="form" id="order-form" data-form="order" novalidate>
             <input type="hidden" name="item_id" id="f-item">
             <input type="hidden" name="bouquet_name" id="f-name">
             <input type="hidden" name="composition" id="f-composition">
@@ -161,6 +169,7 @@
 
   <div id="site-footer"></div>
   <script src="js/main.js"></script>
+  <script src="js/analytics.js"></script>
   <script src="js/catalog.js"></script>
   <script src="js/builder.js"></script>
   <script src="js/delivery.js"></script>

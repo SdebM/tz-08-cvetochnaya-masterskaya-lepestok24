@@ -3,6 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Google tag (gtag.js) — GA4, ресурс G-Q22F5WBZBR -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-Q22F5WBZBR"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-Q22F5WBZBR');
+  </script>
   <title>Доставка — Лепесток 24</title>
   <meta name="description" content="Доставка цветов Лепесток 24: калькулятор стоимости по зонам, самовывоз, бесплатная доставка от 6 000 ₽, интервалы по два часа с 09:00 до 21:00.">
   <meta property="og:type" content="website">
@@ -78,7 +86,7 @@
               <div class="summary__row summary__row--total"><dt>Сумма заказа</dt><dd id="calc-out-total">—</dd></div>
             </dl>
             <p class="builder__hint" id="calc-hint" role="status"></p>
-            <a class="btn btn--block" id="calc-order" href="contacts.html#order">Оформить заказ</a>
+            <a class="btn btn--block" id="calc-order" href="contacts.html#order" data-event="cta_click" data-button-name="delivery_calc_order" data-page-section="delivery_calculator">Оформить заказ</a>
           </aside>
         </div>
       </div>
@@ -121,7 +129,7 @@
         <div class="care__cta">
           <h2>Оформите заказ</h2>
           <p class="lead">Выберите букет в каталоге или соберите свой, затем укажите дату, интервал и адрес в форме заказа.</p>
-          <a class="btn" href="contacts.html#order">Перейти к оформлению</a>
+          <a class="btn" href="contacts.html#order" data-event="cta_click" data-button-name="delivery_order_cta" data-page-section="delivery_order">Перейти к оформлению</a>
         </div>
       </div>
     </section>
@@ -129,6 +137,7 @@
 
   <div id="site-footer"></div>
   <script src="js/main.js"></script>
+  <script src="js/analytics.js"></script>
   <script src="js/delivery.js"></script>
 </body>
 </html>

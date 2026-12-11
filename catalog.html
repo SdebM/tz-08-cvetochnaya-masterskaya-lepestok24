@@ -3,6 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Google tag (gtag.js) — GA4, ресурс G-Q22F5WBZBR -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-Q22F5WBZBR"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-Q22F5WBZBR');
+  </script>
   <title>Каталог — Лепесток 24</title>
   <meta name="description" content="Каталог цветочной мастерской Лепесток 24: 24 букета в категориях Маме, Моно, Авторские и Корзины. Фильтры по категории, цене и цвету.">
   <meta property="og:type" content="website">
@@ -95,17 +103,14 @@
       </div>
     </section>
 
-    <dialog class="lightbox on-dark" id="lightbox" aria-label="Увеличенное фото букета">
-      <div class="lightbox__inner">
-        <button class="btn btn--light lightbox__close" type="button" data-close autofocus>Закрыть</button>
-        <img class="lightbox__img" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
-        <p class="lightbox__caption"></p>
-      </div>
-    </dialog>
   </main>
+
+  <!-- Окно увеличенного фото создаётся один раз в js/main.js (window.LepestokLightbox)
+       и используется каталогом и конструктором, чтобы не дублировать разметку. -->
 
   <div id="site-footer"></div>
   <script src="js/main.js"></script>
+  <script src="js/analytics.js"></script>
   <script src="js/catalog.js"></script>
 </body>
 </html>

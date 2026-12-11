@@ -101,6 +101,9 @@
   const calcLock = document.getElementById('calc-lock');
   const Order = window.LepestokOrder;
   let lockedSum = 0;
+  /* Аналитика (GA4): событие delivery_calc не отправляется на каждое
+     нажатие клавиши, а только когда расчёт перестал меняться. */
+  let calcTimer = null;
 
   const zoneOptions = (withPrice) => ZONES.map((z) => (
     '<option value="' + z.id + '">' + z.label + (withPrice ? ' — ' + formatPrice(z.price) : '') + '</option>'
@@ -126,6 +129,15 @@
       if (!isPickup && !calcZone.value) params.delete('zone');
       const query = params.toString();
       orderLink.href = 'contacts.html' + (query ? '?' + query : '') + '#order';
+    }
+
+    clearTimeout(calcTimer);
+    if (r.delivery !== null) {
+      calcTimer = setTimeout(() => {
+        document.dispatchEvent(new CustomEvent('lepestok:delivery_calc', {
+          detail: { delivery_zone: isPickup ? PICKUP.id : calcZone.value, delivery_price: r.delivery }
+        }));
+      }, 600);
     }
   }
 

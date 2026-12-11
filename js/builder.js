@@ -22,11 +22,15 @@
   const MIN_STEMS = 5;
   const MAX_STEMS = 51;
 
+  /* photo/photoAlt — иллюстрации цветов (не фотографии): нарисованы в фирменных
+     цветах, пока нет реальных фото. Заменить можно, положив файл по тому же
+     пути — разметка и код не изменятся. Промты для реальной съёмки или
+     генерации — в docs/img-prompts.md. */
   const FLOWERS = [
-    { id: 'rose', label: 'Розы', price: 190 },
-    { id: 'peony-rose', label: 'Пионовидные розы', price: 260 },
-    { id: 'chrysanthemum', label: 'Хризантемы', price: 150 },
-    { id: 'eustoma', label: 'Эустома', price: 220 }
+    { id: 'rose', label: 'Розы', price: 190, photo: 'img/builder/rose.jpg', photoAlt: 'Роза' },
+    { id: 'peony-rose', label: 'Пионовидные розы', price: 260, photo: 'img/builder/peony-rose.jpg', photoAlt: 'Пионовидная роза' },
+    { id: 'chrysanthemum', label: 'Хризантемы', price: 150, photo: 'img/builder/chrysanthemum.jpg', photoAlt: 'Хризантема' },
+    { id: 'eustoma', label: 'Эустома', price: 220, photo: 'img/builder/eustoma.jpg', photoAlt: 'Эустома' }
   ];
   const GREENERY = { label: 'Зелень', price: 300 };
   const WRAPS = [
@@ -174,9 +178,16 @@
     };
     let state = fromQuery(location.search, true) || stored() || emptyState();
     const hasChoice = () => stemsTotal() > 0 || state.greenery || Boolean(state.wrap);
+    /* Аналитика (GA4): событие bouquet_build не отправляется на каждое
+       нажатие «+»/«−», а только когда состав перестал меняться. */
+    let buildTimer = null;
 
     flowersHost.innerHTML = FLOWERS.map((f) => (
       '<div class="builder-row">' +
+        '<div class="media media--square builder-row__media">' +
+          '<img src="' + f.photo + '" alt="' + esc(f.photoAlt) + '" width="96" height="96" loading="lazy">' +
+          '<button class="media__zoom" type="button" data-zoom="' + f.id + '" aria-label="Увеличить фото: ' + esc(f.photoAlt) + '"></button>' +
+        '</div>' +
         '<div class="builder-row__info">' +
           '<label class="builder-row__name" for="qty-' + f.id + '">' + esc(f.label) + '</label>' +
           '<span class="builder-row__price">' + formatPrice(f.price) + ' за стебель</span>' +
@@ -197,6 +208,13 @@
       '<label class="option"><input type="radio" name="wrap" value="' + w.id + '"> ' +
       esc(w.label) + ', ' + formatPrice(w.price) + '</label>'
     )).join('');
+
+    flowersHost.addEventListener('click', (event) => {
+      const zoomButton = event.target.closest('[data-zoom]');
+      if (!zoomButton || !window.LepestokLightbox) return;
+      const f = FLOWERS.find((item) => item.id === zoomButton.dataset.zoom);
+      if (f) window.LepestokLightbox.open(f.photo, f.photoAlt, f.label, zoomButton, f.id);
+    });
 
     const green = document.getElementById('builder-green');
     const inputs = () => flowersHost.querySelectorAll('.stepper__input');
@@ -255,6 +273,15 @@
       orderButtons.forEach((button) => button.setAttribute('aria-disabled', String(!r.valid)));
       if (resetButton) resetButton.setAttribute('aria-disabled', String(!r.stems && !state.greenery && !state.wrap));
       remember();
+
+      clearTimeout(buildTimer);
+      if (r.stems > 0) {
+        buildTimer = setTimeout(() => {
+          document.dispatchEvent(new CustomEvent('lepestok:bouquet_build', {
+            detail: { stems_count: r.stems, wrap_type: r.wrap ? r.wrap.id : '', total_price: r.total }
+          }));
+        }, 600);
+      }
     }
 
     /* Запоминает выбор и показывает его в адресе страницы (без новой записи

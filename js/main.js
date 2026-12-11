@@ -202,6 +202,65 @@
       '</footer>';
   }
 
+  /* Увеличенное фото: общий диалог <dialog id="lightbox"> создаётся один раз
+     и используется и каталогом, и конструктором, чтобы не дублировать
+     разметку и код. window.LepestokLightbox.open(src, alt, caption, trigger, itemId)
+     открывает фото; trigger — элемент, на который вернётся фокус при закрытии;
+     itemId — необязательный артикул или id цветка: если передан, открытие
+     сообщается событием lepestok:gallery_view для js/analytics.js (GA4).
+     Если <dialog> не поддерживается браузером, фото открывается в новой вкладке. */
+  var lightboxNode = null;
+  var lightboxTrigger = null;
+
+  function ensureLightbox() {
+    if (lightboxNode) return lightboxNode;
+    var host = document.createElement('div');
+    host.innerHTML =
+      '<dialog class="lightbox on-dark" id="lightbox" aria-label="Увеличенное фото">' +
+        '<div class="lightbox__inner">' +
+          '<button class="btn btn--light lightbox__close" type="button" data-close autofocus>Закрыть</button>' +
+          '<img class="lightbox__img" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">' +
+          '<p class="lightbox__caption"></p>' +
+        '</div>' +
+      '</dialog>';
+    lightboxNode = host.firstElementChild;
+    document.body.appendChild(lightboxNode);
+
+    lightboxNode.addEventListener('close', function () {
+      document.documentElement.classList.remove('is-locked');
+      if (lightboxTrigger) lightboxTrigger.focus();
+      lightboxTrigger = null;
+    });
+    lightboxNode.addEventListener('click', function (event) {
+      if (event.target === lightboxNode) lightboxNode.close();
+    });
+    lightboxNode.querySelector('[data-close]').addEventListener('click', function () {
+      lightboxNode.close();
+    });
+    return lightboxNode;
+  }
+
+  function openLightbox(src, alt, caption, trigger, itemId) {
+    if (!src) return;
+    var dialog = ensureLightbox();
+    if (typeof dialog.showModal !== 'function') {
+      window.open(src, '_blank', 'noopener');
+      return;
+    }
+    lightboxTrigger = trigger || null;
+    var image = dialog.querySelector('.lightbox__img');
+    image.src = src;
+    image.alt = alt || '';
+    dialog.querySelector('.lightbox__caption').textContent = caption || '';
+    document.documentElement.classList.add('is-locked');
+    dialog.showModal();
+    if (itemId) {
+      document.dispatchEvent(new CustomEvent('lepestok:gallery_view', { detail: { item_id: itemId } }));
+    }
+  }
+
+  window.LepestokLightbox = { open: openLightbox };
+
   /* Карточка контактов на странице оформления заказа: <div id="contacts-card">.
      Данные берутся из CONTACTS, поэтому в разметке они не дублируются. */
   var NEW_TAB = '<span class="visually-hidden"> (откроется в новой вкладке)</span>';
@@ -220,7 +279,7 @@
     if (CONTACTS.address) {
       var map = 'https://yandex.ru/maps/?text=' + encodeURIComponent(CONTACTS.address);
       rows.push('<div><dt>Адрес мастерской</dt><dd>' + CONTACTS.address +
-        '<br><a class="link-arrow" href="' + map + '" target="_blank" rel="noopener noreferrer">Открыть на карте' + NEW_TAB + '</a></dd></div>');
+        '<br><a class="link-arrow" href="' + map + '" target="_blank" rel="noopener noreferrer" data-event="map_open" data-map-service="yandex">Открыть на карте' + NEW_TAB + '</a></dd></div>');
     }
     if (CONTACTS.hours) {
       rows.push('<div><dt>Часы работы</dt><dd>' + CONTACTS.hours + '</dd></div>');
@@ -228,10 +287,10 @@
 
     var buttons = [];
     if (CONTACTS.telegram) {
-      buttons.push('<a class="btn btn--ghost" href="https://t.me/' + CONTACTS.telegram + '" target="_blank" rel="noopener noreferrer">Написать в Telegram' + NEW_TAB + '</a>');
+      buttons.push('<a class="btn btn--ghost" href="https://t.me/' + CONTACTS.telegram + '" target="_blank" rel="noopener noreferrer" data-event="messenger_click" data-messenger="telegram">Написать в Telegram' + NEW_TAB + '</a>');
     }
     if (CONTACTS.whatsapp) {
-      buttons.push('<a class="btn btn--ghost" href="https://wa.me/' + CONTACTS.whatsapp + '" target="_blank" rel="noopener noreferrer">Написать в WhatsApp' + NEW_TAB + '</a>');
+      buttons.push('<a class="btn btn--ghost" href="https://wa.me/' + CONTACTS.whatsapp + '" target="_blank" rel="noopener noreferrer" data-event="messenger_click" data-messenger="whatsapp">Написать в WhatsApp' + NEW_TAB + '</a>');
     }
 
     host.innerHTML = '<dl class="contact-list">' + rows.join('') + '</dl>' +
@@ -253,18 +312,22 @@
 
   /* Социальные сети: <ul id="social-links">. Ссылки задаются здесь; сеть
      без адреса не выводится. Telegram берётся из CONTACTS. Адрес YouTube
-     с кириллицей кодируется для ссылки. */
+     с кириллицей кодируется для ссылки. network — короткий идентификатор
+     сети для события social_click (GA4, js/analytics.js). */
   var SOCIALS = [
-    { label: 'Telegram', subscribe: 'Подписаться в Telegram', url: 'https://t.me/' + CONTACTS.telegram },
-    { label: 'Instagram', subscribe: 'Подписаться в Instagram', url: 'https://www.instagram.com/citrus_astra/' },
-    { label: 'ВКонтакте', subscribe: 'Подписаться во ВКонтакте', url: 'https://vk.ru/id21835746' },
-    { label: 'YouTube', subscribe: 'Подписаться на YouTube', url: encodeURI('https://www.youtube.com/@СергейМуравьев-ш6ш') }
+    { label: 'Telegram', network: 'telegram', subscribe: 'Подписаться в Telegram', url: 'https://t.me/' + CONTACTS.telegram },
+    { label: 'Instagram', network: 'instagram', subscribe: 'Подписаться в Instagram', url: 'https://www.instagram.com/citrus_astra/' },
+    { label: 'ВКонтакте', network: 'vk', subscribe: 'Подписаться во ВКонтакте', url: 'https://vk.ru/id21835746' },
+    { label: 'YouTube', network: 'youtube', subscribe: 'Подписаться на YouTube', url: encodeURI('https://www.youtube.com/@СергейМуравьев-ш6ш') }
   ];
 
-  /* Кнопки подписки; используются в подвале и на странице благодарности. */
-  function renderSubscribeLinks(buttonClass) {
+  /* Кнопки подписки; используются в подвале и на странице благодарности.
+     pageSection попадает в событие social_click (GA4): 'footer' или 'thanks'. */
+  function renderSubscribeLinks(buttonClass, pageSection) {
+    var section = pageSection || 'footer';
     return SOCIALS.filter(function (item) { return item.url; }).map(function (item) {
-      return '<li><a class="' + buttonClass + '" href="' + item.url + '" target="_blank" rel="noopener noreferrer">' +
+      return '<li><a class="' + buttonClass + '" href="' + item.url + '" target="_blank" rel="noopener noreferrer" ' +
+        'data-event="social_click" data-network="' + item.network + '" data-page-section="' + section + '">' +
         item.subscribe + NEW_TAB + '</a></li>';
     }).join('');
   }
@@ -272,7 +335,7 @@
   function renderSocials() {
     var host = document.getElementById('social-links');
     if (!host) return;
-    host.innerHTML = renderSubscribeLinks('btn btn--ghost');
+    host.innerHTML = renderSubscribeLinks('btn btn--ghost', 'thanks');
   }
 
   /* Кнопки «Скопировать»: <button data-copy="текст" data-copy-status="id">.
@@ -329,7 +392,7 @@
   renderContactCard();
   renderSocials();
   var footerSocial = document.getElementById('footer-social');
-  if (footerSocial) footerSocial.innerHTML = renderSubscribeLinks('btn btn--ghost btn--on-dark');
+  if (footerSocial) footerSocial.innerHTML = renderSubscribeLinks('btn btn--ghost btn--on-dark', 'footer');
   fillContacts();
   initBackLinks();
 })();

@@ -47,7 +47,7 @@
        size         размер, строка или null (например, «Высота 50 см»);
        price        цена в рублях, число или null;
        colors       цвета, массив id из COLORS (пустой массив — не указаны);
-       photo        путь к фото, например 'img/catalog/B-01.jpeg', или null;
+       photo        путь к фото, например 'img/catalog/B-01.jpg', или null;
        photoAlt     описание фото (необязательно, иначе строится из названия).
 
      ВАЖНО: значения null означают «данных нет». Они выводятся как
@@ -56,30 +56,30 @@
      его нужно подтвердить у менеджера. */
   /* BOUQUETS:START */
   const BOUQUETS = [
-    { sku: 'B-01', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-01.jpeg' },
-    { sku: 'B-02', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-02.jpeg' },
-    { sku: 'B-03', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-03.jpeg' },
-    { sku: 'B-04', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-04.jpeg' },
-    { sku: 'B-05', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-05.jpeg' },
-    { sku: 'B-06', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-06.jpeg' },
-    { sku: 'B-07', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-07.jpeg' },
-    { sku: 'B-08', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-08.jpeg' },
-    { sku: 'B-09', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-09.jpeg' },
-    { sku: 'B-10', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-10.jpeg' },
-    { sku: 'B-11', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-11.jpeg' },
-    { sku: 'B-12', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-12.jpeg' },
-    { sku: 'B-13', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-13.jpeg' },
-    { sku: 'B-14', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-14.jpeg' },
-    { sku: 'B-15', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-15.jpeg' },
-    { sku: 'B-16', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-16.jpeg' },
-    { sku: 'B-17', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-17.jpeg' },
-    { sku: 'B-18', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-18.jpeg' },
-    { sku: 'B-19', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-19.jpeg' },
-    { sku: 'B-20', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-20.jpeg' },
-    { sku: 'B-21', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-21.jpeg' },
-    { sku: 'B-22', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-22.jpeg' },
-    { sku: 'B-23', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-23.jpeg' },
-    { sku: 'B-24', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-24.jpeg' }
+    { sku: 'B-01', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-02', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-03', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-04', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-05', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-06', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-07', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-08', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-09', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-10', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-11', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-12', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-13', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-14', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-15', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-16', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-17', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-18', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-19', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-20', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-21', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-22', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-23', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: null },
+    { sku: 'B-24', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: null }
   ];
   /* BOUQUETS:END */
 
@@ -107,8 +107,7 @@
     skipped: document.getElementById('catalog-skipped'),
     list: document.getElementById('catalog-list'),
     empty: document.getElementById('catalog-empty'),
-    emptyReset: document.getElementById('catalog-empty-reset'),
-    lightbox: document.getElementById('lightbox')
+    emptyReset: document.getElementById('catalog-empty-reset')
   };
 
   if (!els.list || !els.panel) return;
@@ -306,6 +305,7 @@
     /* Карточки и сообщение «ничего не найдено» */
     els.list.innerHTML = result.shown.map(renderCard).join('');
     els.empty.hidden = result.shown.length !== 0;
+    observeCards();
 
     /* Ошибка в цене */
     els.priceError.textContent = price.error;
@@ -331,42 +331,59 @@
   }
 
   /* ---------- Увеличенное фото ---------- */
-
-  let zoomTrigger = null;
+  /* Само окно общее для всех страниц: window.LepestokLightbox (main.js). */
 
   function openZoom(sku, trigger) {
     const b = BOUQUETS.find((item) => item.sku === sku);
-    if (!b || !b.photo || !els.lightbox) return;
-
-    if (typeof els.lightbox.showModal !== 'function') {
-      window.open(b.photo, '_blank', 'noopener');
-      return;
-    }
-
-    zoomTrigger = trigger;
-    const image = els.lightbox.querySelector('.lightbox__img');
-    image.src = b.photo;
-    image.alt = photoAlt(b);
-    els.lightbox.querySelector('.lightbox__caption').textContent =
-      bouquetName(b) + ', артикул ' + b.sku;
-
-    document.documentElement.classList.add('is-locked');
-    els.lightbox.showModal();
+    if (!b || !b.photo || !window.LepestokLightbox) return;
+    window.LepestokLightbox.open(b.photo, photoAlt(b), bouquetName(b) + ', артикул ' + b.sku, trigger, b.sku);
   }
 
-  if (els.lightbox) {
-    els.lightbox.addEventListener('close', () => {
-      document.documentElement.classList.remove('is-locked');
-      if (zoomTrigger) zoomTrigger.focus();
-      zoomTrigger = null;
-    });
+  /* ---------- Аналитика (GA4): открытие карточки и выбор букета ---------- */
+  /* Сами вызовы gtag — в js/analytics.js, этот файл только сообщает о событии. */
 
-    /* Клик по затемнённому фону закрывает окно */
-    els.lightbox.addEventListener('click', (event) => {
-      if (event.target === els.lightbox) els.lightbox.close();
-    });
+  const viewedSkus = new Set();
+  let viewObserver = null;
 
-    els.lightbox.querySelector('[data-close]').addEventListener('click', () => els.lightbox.close());
+  function reportView(b) {
+    document.dispatchEvent(new CustomEvent('lepestok:view_item', {
+      detail: {
+        items: [{ item_id: b.sku, item_name: bouquetName(b) }],
+        value: hasPrice(b) ? b.price : undefined
+      }
+    }));
+  }
+
+  function reportSelect(b) {
+    document.dispatchEvent(new CustomEvent('lepestok:select_item', {
+      detail: {
+        items: [{ item_id: b.sku, item_name: bouquetName(b) }],
+        value: hasPrice(b) ? b.price : undefined
+      }
+    }));
+  }
+
+  /* Открытие карточки букета (view_item): карточка считается «открытой»,
+     когда она наполовину показалась в области просмотра. Одна карточка
+     отправляет событие не больше одного раза за время работы страницы. */
+  function observeCards() {
+    if (!('IntersectionObserver' in window)) return;
+    if (!viewObserver) {
+      viewObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          viewObserver.unobserve(entry.target);
+          const sku = entry.target.dataset.sku;
+          if (!sku || viewedSkus.has(sku)) return;
+          viewedSkus.add(sku);
+          const b = BOUQUETS.find((item) => item.sku === sku);
+          if (b) reportView(b);
+        });
+      }, { threshold: 0.5 });
+    }
+    els.list.querySelectorAll('[data-sku]').forEach((card) => {
+      if (!viewedSkus.has(card.dataset.sku)) viewObserver.observe(card);
+    });
   }
 
   /* ---------- Начальное состояние и события ---------- */
@@ -411,6 +428,9 @@
     if (!chip) return;
     state.category = chip.dataset.category;
     update();
+    document.dispatchEvent(new CustomEvent('lepestok:catalog_filter', {
+      detail: { filter_type: 'category', filter_value: chip.dataset.category }
+    }));
   });
 
   els.colorHost.addEventListener('click', (event) => {
@@ -419,9 +439,25 @@
     const id = chip.dataset.color;
     if (state.colors.has(id)) state.colors.delete(id); else state.colors.add(id);
     update();
+    document.dispatchEvent(new CustomEvent('lepestok:catalog_filter', {
+      detail: { filter_type: 'color', filter_value: id }
+    }));
   });
 
   [els.priceMin, els.priceMax].forEach((input) => input.addEventListener('input', update));
+
+  /* Фильтр по цене отправляется не на каждую нажатую клавишу, а когда
+     посетитель закончил вводить значение (уход из поля). */
+  [els.priceMin, els.priceMax].forEach((input) => input.addEventListener('focusout', () => {
+    const price = readPrice();
+    if (price.min === null && price.max === null) return;
+    document.dispatchEvent(new CustomEvent('lepestok:catalog_filter', {
+      detail: {
+        filter_type: 'price',
+        filter_value: (price.min !== null ? price.min : '') + '-' + (price.max !== null ? price.max : '')
+      }
+    }));
+  }));
 
   els.panel.addEventListener('submit', (event) => event.preventDefault());
 
@@ -440,8 +476,14 @@
   });
 
   els.list.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-zoom]');
-    if (button) openZoom(button.dataset.zoom, button);
+    const zoomButton = event.target.closest('[data-zoom]');
+    if (zoomButton) { openZoom(zoomButton.dataset.zoom, zoomButton); return; }
+
+    const orderLink = event.target.closest('a.btn');
+    if (!orderLink) return;
+    const card = orderLink.closest('[data-sku]');
+    const b = card ? BOUQUETS.find((item) => item.sku === card.dataset.sku) : null;
+    if (b) reportSelect(b);
   });
 
   update();
