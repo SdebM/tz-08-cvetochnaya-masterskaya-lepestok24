@@ -27,7 +27,7 @@
   'use strict';
 
   var config = window.LEPESTOK_CONFIG || {};
-  var ENDPOINT = config.endpoint || '';
+  var ENDPOINT = config.endpoint || 'https://script.google.com/macros/s/AKfycbzmd5wPc2awkwLHlZGoCPMZHnrrnjqpRgUKv7zjK3QPBnXF5FTrHXo812nWAYuFG2qwaw/exec';
   var RULE_SELECTOR = '[data-rule]';
   var ORDER_NUMBER = /^[A-Za-z0-9][A-Za-z0-9_-]{3,63}$/;
   var CONFIRMED_KEY = 'lepestok_confirmed';
