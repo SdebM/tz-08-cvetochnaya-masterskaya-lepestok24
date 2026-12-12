@@ -12,11 +12,12 @@
    состояние ошибки у поля — aria-invalid="true".
    Правило можно добавлять и убирать у поля на лету.
 
-   ПРИЁМНИК ЗАЯВОК НЕ ПОДКЛЮЧЁН. Чтобы подключить: задайте адрес
-   в window.LEPESTOK_CONFIG.endpoint до загрузки form.js или замените
-   sendPayload(). Приёмник должен ответить JSON {"ok": true}; только
-   после этого посетитель попадает на thanks.html. Без адреса форма
-   проверяет данные, ничего не отправляет и честно сообщает об этом.
+   ПРИЁМНИК: Google-таблица через Apps Script (код и инструкция —
+   docs/google-sheets.md). Чтобы подключить: задайте адрес веб-приложения
+   в window.LEPESTOK_CONFIG.endpoint до загрузки form.js. Приёмник должен
+   ответить JSON {"ok": true}; только после этого посетитель попадает на
+   thanks.html. Без адреса форма проверяет данные, ничего не отправляет
+   и честно сообщает об этом.
 
    Зависимости формы заказа (подключаются раньше form.js):
    catalog.js (LepestokCatalog), builder.js (LepestokBuilder),
@@ -151,17 +152,34 @@
     form.setAttribute('data-request-id', data.request_id);
     data.form = form.getAttribute('data-form');
     data.page = location.pathname;
+
+    /* Метки перехода (utm_source и т. д.) — для столбцов таблицы заявок;
+       не из полей формы, а из window.LepestokUTM (js/main.js). */
+    if (window.LepestokUTM) {
+      var utm = window.LepestokUTM.read();
+      data.utm_source = utm.utm_source;
+      data.utm_medium = utm.utm_medium;
+      data.utm_campaign = utm.utm_campaign;
+      data.utm_content = utm.utm_content;
+    }
+
     return data;
   }
 
-  /* Единственная точка, которую нужно заменить при подключении приёмника. */
+  /* Единственная точка, которую нужно заменить при подключении другого
+     приёмника. Content-Type: text/plain — так и должно быть для Google
+     Apps Script: при application/json браузер отправит предварительный
+     запрос (CORS preflight), на который веб-приложение Apps Script не
+     умеет корректно отвечать, и отправка не пройдёт. Тело запроса при
+     этом остаётся обычным JSON-текстом, Apps Script разбирает его сам
+     (см. docs/google-sheets.md). */
   function sendPayload(payload) {
     if (!ENDPOINT) {
       return Promise.reject(new Error('endpoint-not-configured'));
     }
     return fetch(ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
     }).then(function (response) {
       if (!response.ok) throw new Error('http-' + response.status);

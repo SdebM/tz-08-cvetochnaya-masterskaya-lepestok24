@@ -12,6 +12,42 @@
 (function () {
   'use strict';
 
+  /* UTM-метки источника перехода (utm_source/utm_medium/utm_campaign/
+     utm_content): читаются из адреса страницы один раз при заходе и
+     сохраняются в sessionStorage на время сессии (первый переход —
+     значения не перезаписываются, если посетитель откроет внутреннюю
+     страницу без меток в адресе). Нужны для столбцов таблицы заявок
+     (docs/google-sheets.md); значения не персональные, в разметку
+     страницы не выводятся. window.LepestokUTM.read() — для form.js. */
+  var UTM_KEY = 'lepestok_utm';
+  var UTM_FIELDS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
+
+  function captureUTM() {
+    try {
+      var params = new URLSearchParams(location.search);
+      var found = {};
+      var any = false;
+      UTM_FIELDS.forEach(function (key) {
+        var value = params.get(key);
+        if (value) { found[key] = value.slice(0, 100); any = true; }
+      });
+      if (any) sessionStorage.setItem(UTM_KEY, JSON.stringify(found));
+    } catch (error) { /* хранилище недоступно */ }
+  }
+
+  function readUTM() {
+    var result = {};
+    UTM_FIELDS.forEach(function (key) { result[key] = ''; });
+    try {
+      var stored = JSON.parse(sessionStorage.getItem(UTM_KEY) || '{}');
+      UTM_FIELDS.forEach(function (key) { if (stored[key]) result[key] = stored[key]; });
+    } catch (error) { /* хранилище недоступно или испорчено */ }
+    return result;
+  }
+
+  captureUTM();
+  window.LepestokUTM = { read: readUTM };
+
   var NAV_ITEMS = [
     { href: 'index.html', label: 'Главная', page: 'home' },
     { href: 'catalog.html', label: 'Каталог', page: 'catalog' },
