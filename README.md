@@ -108,4 +108,5 @@ python3 -m http.server 8000
 - `docs/testing.md` — проверки и результаты
 - `docs/final-report.md` — итоговый отчёт
 - `docs/events.md` — события Google Analytics 4: что и где отправляется
+- `docs/ga4-verification.md` — чек-лист проверки 20 событий в DebugView и имена скриншотов
 - `docs/img-prompts.md` — промты для генерации изображений сайта
