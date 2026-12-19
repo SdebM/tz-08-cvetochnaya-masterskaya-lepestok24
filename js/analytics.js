@@ -20,9 +20,9 @@
       catalog_filter, view_item, select_item, bouquet_build,
       delivery_calc, form_error, generate_lead, gallery_view.
    4. page_view, scroll (90%), click (по внешним ссылкам), file_download
-      и form_start/form_submit отправляются автоматически расширенной
-      статистикой GA4 (Enhanced measurement) без кода. Их нужно включить
-      в настройках ресурса GA4 (см. docs/events.md).
+      и form_start отправляются автоматически расширенной статистикой GA4
+      (Enhanced measurement). form_submit для формы заказа отправляется
+      через событие lepestok:form_submit из js/form.js.
 
    Правила именования (ТЗ): имена событий и параметров — латиница,
    snake_case, не длиннее 40 символов; значения параметров — не длиннее
@@ -136,6 +136,11 @@
   document.addEventListener('lepestok:form_error', function (event) {
     var d = event.detail || {};
     send('form_error', { field_name: d.field_name || '', error_type: d.error_type || '' });
+  });
+
+  document.addEventListener('lepestok:form_submit', function (event) {
+    var d = event.detail || {};
+    send('form_submit', { form_id: d.form_id || '' });
   });
 
   document.addEventListener('lepestok:generate_lead', function (event) {

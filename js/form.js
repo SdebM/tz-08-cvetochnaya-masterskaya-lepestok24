@@ -253,6 +253,13 @@
         return;
       }
 
+      /* Enhanced Measurement может не увидеть отправку, потому что ниже
+         submit перехватывается и отправляется через JavaScript. Сообщаем
+         об успешной клиентской проверке без передачи данных полей. */
+      document.dispatchEvent(new CustomEvent('lepestok:form_submit', {
+        detail: { form_id: form.id || '' }
+      }));
+
       var submitButton = form.querySelector('[type="submit"]');
       if (submitButton) submitButton.disabled = true;
       showStatus(form, 'sending', 'Отправляем заказ…');
