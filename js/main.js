@@ -25,7 +25,7 @@
   function captureUTM() {
     try {
       var params = new URLSearchParams(location.search);
-      var found = {};
+      var found = JSON.parse(sessionStorage.getItem(UTM_KEY) || '{}');
       var any = false;
       UTM_FIELDS.forEach(function (key) {
         var value = params.get(key);
