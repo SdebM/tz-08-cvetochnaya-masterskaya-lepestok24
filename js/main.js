@@ -12,11 +12,9 @@
 (function () {
   'use strict';
 
-  /* UTM-метки читаются из адреса при первом заходе. Если явных UTM нет,
-     переход из поиска Google определяется по document.referrer как
-     google / organic. Значения сохраняются в хранилище браузера и не
-     перезаписываются на внутренних страницах. Нужны для таблицы заявок
-     (docs/google-sheets.md); window.LepestokUTM.read() — для form.js. */
+  /* Источник перехода читается из UTM-параметров или document.referrer.
+     Если браузер не передал реферер, используется direct / none. Значения
+     сохраняются на внутренних страницах до отправки заявки. */
   var UTM_KEY = 'lepestok_utm';
   var UTM_FIELDS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
 
@@ -35,24 +33,51 @@
     try { sessionStorage.setItem(UTM_KEY, JSON.stringify(value)); } catch (error) { /* недоступно */ }
   }
 
+  function hasSessionAttribution() {
+    try {
+      var session = JSON.parse(sessionStorage.getItem(UTM_KEY) || '{}');
+      return UTM_FIELDS.some(function (key) { return !!session[key]; });
+    } catch (error) { return false; }
+  }
+
+  function inferAttribution(params) {
+    if (params.has('gclid') || params.has('gbraid') || params.has('wbraid')) {
+      return { utm_source: 'google', utm_medium: 'cpc' };
+    }
+    if (params.has('msclkid')) return { utm_source: 'bing', utm_medium: 'cpc' };
+    if (!document.referrer) return { utm_source: 'direct', utm_medium: 'none' };
+
+    var referrer = new URL(document.referrer);
+    if (referrer.origin === location.origin) return null;
+
+    var host = referrer.hostname.toLowerCase().replace(/^www\./, '');
+    if (/^google\.(?:[a-z]{2,3})(?:\.[a-z]{2})?$/.test(host)) {
+      return { utm_source: 'google', utm_medium: 'organic' };
+    }
+    if (/^bing\.com$/.test(host)) return { utm_source: 'bing', utm_medium: 'organic' };
+    if (/^(?:yandex\.[a-z.]+|ya\.ru)$/.test(host)) return { utm_source: 'yandex', utm_medium: 'organic' };
+    if (/^duckduckgo\.com$/.test(host)) return { utm_source: 'duckduckgo', utm_medium: 'organic' };
+
+    return { utm_source: host.slice(0, 100), utm_medium: 'referral' };
+  }
+
   function captureUTM() {
     try {
       var params = new URLSearchParams(location.search);
       var found = getStoredUTM();
       var hasExplicitUTM = false;
-      var hasStoredAttribution = UTM_FIELDS.some(function (key) { return !!found[key]; });
       params.forEach(function (value, key) {
         if (/^utm_/i.test(key)) hasExplicitUTM = true;
       });
+      if (hasExplicitUTM) found = {};
       UTM_FIELDS.forEach(function (key) {
         var value = params.get(key);
         if (value) found[key] = value.slice(0, 100);
       });
-      if (!hasExplicitUTM && !hasStoredAttribution) {
-        var referrerHost = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : '';
-        if (/^(?:www\.)?google\.(?:[a-z]{2,3})(?:\.[a-z]{2})?$/.test(referrerHost)) {
-          found.utm_source = 'google';
-          found.utm_medium = 'organic';
+      if (!hasExplicitUTM) {
+        var inferred = inferAttribution(params);
+        if (inferred && (document.referrer || !hasSessionAttribution())) {
+          found = inferred;
         }
       }
       if (hasExplicitUTM || found.utm_source || found.utm_medium || found.utm_campaign || found.utm_content) saveUTM(found);
