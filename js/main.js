@@ -22,16 +22,31 @@
   var UTM_KEY = 'lepestok_utm';
   var UTM_FIELDS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
 
+  function getStoredUTM() {
+    var stored = {};
+    try { stored = JSON.parse(localStorage.getItem(UTM_KEY) || '{}'); } catch (error) { /* недоступно */ }
+    try {
+      var session = JSON.parse(sessionStorage.getItem(UTM_KEY) || '{}');
+      UTM_FIELDS.forEach(function (key) { if (!stored[key] && session[key]) stored[key] = session[key]; });
+    } catch (error) { /* недоступно */ }
+    return stored;
+  }
+
+  function saveUTM(value) {
+    try { localStorage.setItem(UTM_KEY, JSON.stringify(value)); } catch (error) { /* недоступно */ }
+    try { sessionStorage.setItem(UTM_KEY, JSON.stringify(value)); } catch (error) { /* недоступно */ }
+  }
+
   function captureUTM() {
     try {
       var params = new URLSearchParams(location.search);
-      var found = JSON.parse(sessionStorage.getItem(UTM_KEY) || '{}');
+      var found = getStoredUTM();
       var any = false;
       UTM_FIELDS.forEach(function (key) {
         var value = params.get(key);
         if (value) { found[key] = value.slice(0, 100); any = true; }
       });
-      if (any) sessionStorage.setItem(UTM_KEY, JSON.stringify(found));
+      if (any) saveUTM(found);
     } catch (error) { /* хранилище недоступно */ }
   }
 
@@ -39,7 +54,7 @@
     var result = {};
     UTM_FIELDS.forEach(function (key) { result[key] = ''; });
     try {
-      var stored = JSON.parse(sessionStorage.getItem(UTM_KEY) || '{}');
+      var stored = getStoredUTM();
       UTM_FIELDS.forEach(function (key) { if (stored[key]) result[key] = stored[key]; });
     } catch (error) { /* хранилище недоступно или испорчено */ }
     return result;
