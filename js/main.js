@@ -12,13 +12,11 @@
 (function () {
   'use strict';
 
-  /* UTM-метки источника перехода (utm_source/utm_medium/utm_campaign/
-     utm_content): читаются из адреса страницы один раз при заходе и
-     сохраняются в sessionStorage на время сессии (первый переход —
-     значения не перезаписываются, если посетитель откроет внутреннюю
-     страницу без меток в адресе). Нужны для столбцов таблицы заявок
-     (docs/google-sheets.md); значения не персональные, в разметку
-     страницы не выводятся. window.LepestokUTM.read() — для form.js. */
+  /* UTM-метки читаются из адреса при первом заходе. Если явных UTM нет,
+     переход из поиска Google определяется по document.referrer как
+     google / organic. Значения сохраняются в хранилище браузера и не
+     перезаписываются на внутренних страницах. Нужны для таблицы заявок
+     (docs/google-sheets.md); window.LepestokUTM.read() — для form.js. */
   var UTM_KEY = 'lepestok_utm';
   var UTM_FIELDS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
 
@@ -41,12 +39,23 @@
     try {
       var params = new URLSearchParams(location.search);
       var found = getStoredUTM();
-      var any = false;
+      var hasExplicitUTM = false;
+      var hasStoredAttribution = UTM_FIELDS.some(function (key) { return !!found[key]; });
+      params.forEach(function (value, key) {
+        if (/^utm_/i.test(key)) hasExplicitUTM = true;
+      });
       UTM_FIELDS.forEach(function (key) {
         var value = params.get(key);
-        if (value) { found[key] = value.slice(0, 100); any = true; }
+        if (value) found[key] = value.slice(0, 100);
       });
-      if (any) saveUTM(found);
+      if (!hasExplicitUTM && !hasStoredAttribution) {
+        var referrerHost = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : '';
+        if (/^(?:www\.)?google\.(?:[a-z]{2,3})(?:\.[a-z]{2})?$/.test(referrerHost)) {
+          found.utm_source = 'google';
+          found.utm_medium = 'organic';
+        }
+      }
+      if (hasExplicitUTM || found.utm_source || found.utm_medium || found.utm_campaign || found.utm_content) saveUTM(found);
     } catch (error) { /* хранилище недоступно */ }
   }
 
