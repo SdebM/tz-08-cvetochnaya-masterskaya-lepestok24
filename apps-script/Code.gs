@@ -1,9 +1,9 @@
 /**
  * Учебный приёмник заказов Лепесток 24.
- * Перед развёртыванием замените SPREADSHEET_ID на ID своей таблицы.
+ * SPREADSHEET_ID взят из ссылки, присланной пользователем.
  * Пароли, ключи доступа и личные данные в этот файл не добавлять.
  */
-var SPREADSHEET_ID = 'PASTE_YOUR_GOOGLE_SHEETS_ID_HERE';
+var SPREADSHEET_ID = '1R-Aq2271J-d7PucO9bRjpMI4B3bwWgtgtL04LR9WJu8';
 var SHEET_NAME = 'leads';
 var HEADERS = [
   'request_id', 'created_at', 'name', 'phone', 'email', 'item_id',
@@ -106,9 +106,6 @@ function safeText_(value, fallback) {
 }
 
 function openOrdersSpreadsheet_() {
-  if (SPREADSHEET_ID === 'PASTE_YOUR_GOOGLE_SHEETS_ID_HERE') {
-    throw new Error('Впишите ID учебной Google Таблицы в SPREADSHEET_ID');
-  }
   return SpreadsheetApp.openById(SPREADSHEET_ID);
 }
 
