@@ -1,0 +1,13 @@
+request_id,created_date,source,medium,campaign,item_id,delivery_zone,status,session_count,generate_lead
+DEMO-001,2026-11-01,instagram,social,mothers_day_nov_2026,B-01,center,new,18,1
+DEMO-002,2026-11-02,vk,social,mothers_day_nov_2026,B-07,north,confirmed,14,1
+DEMO-003,2026-11-03,telegram,social,mothers_day_nov_2026,CUSTOM,south,new,11,1
+DEMO-004,2026-11-04,youtube,social,mothers_day_nov_2026,B-13,center,paid,9,1
+DEMO-005,2026-11-05,instagram,social,mothers_day_nov_2026,B-19,suburb,delivered,23,1
+DEMO-006,2026-11-06,student_partner_1,affiliate,mothers_day_nov_2026,B-04,center,new,6,1
+DEMO-007,2026-11-07,student_partner_2,affiliate,mothers_day_nov_2026,B-22,north,cancelled,8,1
+DEMO-008,2026-11-08,card_qr,qr,repeat_order_2026,B-12,pickup,delivered,4,1
+DEMO-009,2026-11-09,instagram,social,mothers_day_nov_2026,B-03,south,confirmed,20,1
+DEMO-010,2026-11-10,vk,social,mothers_day_nov_2026,B-21,suburb,new,16,1
+DEMO-011,2026-11-11,telegram,social,mothers_day_nov_2026,B-18,center,paid,13,1
+DEMO-012,2026-11-12,direct,none,not_set,CUSTOM,pickup,new,5,1

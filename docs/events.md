@@ -78,8 +78,8 @@ measurement). Это нужно сделать в кабинете GA4 — вн�
 | 7 | `generate_lead` **(ключевое)** | `lead_item_id` ("B-07" / "CUSTOM"), `lead_zone` ("center" / "pickup"), `value` (2340), `currency` ("RUB") | `js/form.js:248` — только после ответа приёмника `{"ok": true}`; слушатель `js/analytics.js:141` |
 | 8 | `cta_click` | `button_name` ("hero_catalog"), `page_section` ("hero") | клик по кнопке с `data-event="cta_click"`; список кнопок — см. раздел «Кнопки заявки» ниже; обработчик `js/analytics.js:79` |
 | 9 | `catalog_filter` | `filter_type` ("category"/"color"/"price"), `filter_value` ("mama" / "2000-5000") | `js/catalog.js:431,442,454` — клик по категории/цвету и уход из поля цены; слушатель `js/analytics.js:107` |
-| 10 | `view_item` | `items` (`[{item_id:"B-07", item_name:"Букет B-07"}]`), `value`, `currency` | `js/catalog.js:349` — карточка букета наполовину появилась в области просмотра (IntersectionObserver), не чаще одного раза за артикул; слушатель `js/analytics.js:112` |
-| 11 | `select_item` | `items`, `value`, `currency` | `js/catalog.js:358` — клик по кнопке «Заказать» на карточке букета; слушатель `js/analytics.js:117` |
+| 10 | `view_item` | `items` (`[{item_id:"B-07", item_name:"Алые розы", price:2400}]`), `value`, `currency` | `js/catalog.js:349` — карточка букета наполовину появилась в области просмотра (IntersectionObserver), не чаще одного раза за артикул; слушатель `js/analytics.js:112` |
+| 11 | `select_item` | `items` (`[{item_id:"B-07", item_name:"Алые розы", price:2400}]`), `value`, `currency` | `js/catalog.js:358` — клик по кнопке «Заказать» на карточке букета; слушатель `js/analytics.js:117` |
 | 12 | `bouquet_build` | `stems_count` (11), `wrap_type` ("kraft"), `total_price` (2340) | `js/builder.js:280` — через 600 мс после того, как состав перестал меняться (чтобы не слать событие на каждое нажатие «+»/«−»); слушатель `js/analytics.js:122` |
 | 13 | `delivery_calc` | `delivery_zone` ("center"/"pickup"), `delivery_price` (300) | `js/delivery.js:137` — через 600 мс после того, как расчёт перестал меняться; слушатель `js/analytics.js:131` |
 | 14 | `promo_copy` | `promo_code` ("MAMA10") | клик по кнопке с `data-event="promo_copy"` (`care.html:85`); обработчик `js/analytics.js:97` |
@@ -114,16 +114,12 @@ measurement). Это нужно сделать в кабинете GA4 — вн�
 
 ## Что нельзя было полноценно проверить при разработке
 
-- **`generate_lead`** требует настоящего приёмника заявок с ответом
-  `{"ok": true}` (ТЗ по приёмнику ещё не выдавалось отдельно и сайт его не
-  разрабатывал). Пока приёмника нет, событие технически готово к отправке
-  (код проверен тестом, который подставляет приёмник-заглушку), но вживую
-  через кабинет GA4 его увидеть нельзя.
-- **`view_item`/`gallery_view` в каталоге** полагаются на `photo` букета;
-  сейчас у всех 24 позиций `photo: null` (составы и фото ещё не присланы
-  мастерской, см. `docs/architecture.md`), поэтому `gallery_view` в
-  каталоге сработает только после того, как появятся фото букетов.
-  `view_item` от наличия фото не зависит и работает уже сейчас.
+- **`generate_lead`** требует развёрнутого Apps Script, настроенного endpoint
+  и ответа `{"ok": true}`. Код приёмника и инструкция находятся в
+  `apps-script/Code.gs` и `docs/google-sheets.md`.
+- Каталожные названия, составы и цены вымышлены для учебного проекта.
+  `view_item` и `select_item` передают цену из демонстрационного каталога;
+  до появления аккаунтного доступа GA4 нельзя подтвердить их в DebugView.
 - **DebugView и скриншоты** (`screens/ga4/`) нужно снять в реальном кабинете
   GA4 пользователя — у ассистента нет доступа к аккаунту Google Analytics.
 

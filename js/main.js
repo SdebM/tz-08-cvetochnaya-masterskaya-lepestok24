@@ -113,13 +113,13 @@
   /* Контакты мастерской — единственное место, где они задаются.
      Пустые значения не выводятся; блок «Контакты» в подвале
      появится, как только будет заполнено хотя бы одно поле.
-     Данные нужно внести из полного ТЗ. */
+     Контакты учебные; ссылки на мессенджеры не ведут в реальные аккаунты. */
   var CONTACTS = {
     phone: '+7 (900) 824-24-24',
     email: 'order@lepestok24.example',
     address: '614102, г. Новоозёрск, ул. Цветочная, д. 24',
-    telegram: 'Sergei_V_Mur',
-    whatsapp: '79008242424',
+    telegram: 'demo_manager',
+    whatsapp: 'demo',
     hours: ''
   };
 
@@ -282,7 +282,8 @@
             '<h2 class="site-footer__heading" id="footer-social-title">Подписывайтесь на нас</h2>' +
             '<ul class="footer-social__list" id="footer-social"></ul>' +
           '</div>' +
-          '<p class="site-footer__copy">© ' + new Date().getFullYear() + ' Лепесток 24. Все права защищены.</p>' +
+          '<p class="site-footer__copy">Учебный проект: ассортимент, цены, реквизиты и ссылки демонстрационные.</p>' +
+          '<p class="site-footer__copy">© ' + new Date().getFullYear() + ' Лепесток 24.</p>' +
         '</div>' +
       '</footer>';
   }
@@ -372,10 +373,10 @@
 
     var buttons = [];
     if (CONTACTS.telegram) {
-      buttons.push('<a class="btn btn--ghost" href="https://t.me/' + CONTACTS.telegram + '" target="_blank" rel="noopener noreferrer" data-event="messenger_click" data-messenger="telegram">Написать в Telegram' + NEW_TAB + '</a>');
+      buttons.push('<a class="btn btn--ghost" href="https://social.example/lepestok24/telegram" target="_blank" rel="noopener noreferrer" data-event="messenger_click" data-messenger="telegram">Написать в Telegram' + NEW_TAB + '</a>');
     }
     if (CONTACTS.whatsapp) {
-      buttons.push('<a class="btn btn--ghost" href="https://wa.me/' + CONTACTS.whatsapp + '" target="_blank" rel="noopener noreferrer" data-event="messenger_click" data-messenger="whatsapp">Написать в WhatsApp' + NEW_TAB + '</a>');
+      buttons.push('<a class="btn btn--ghost" href="https://social.example/lepestok24/whatsapp" target="_blank" rel="noopener noreferrer" data-event="messenger_click" data-messenger="whatsapp">Написать в WhatsApp' + NEW_TAB + '</a>');
     }
 
     host.innerHTML = '<dl class="contact-list">' + rows.join('') + '</dl>' +
@@ -400,10 +401,10 @@
      с кириллицей кодируется для ссылки. network — короткий идентификатор
      сети для события social_click (GA4, js/analytics.js). */
   var SOCIALS = [
-    { label: 'Telegram', network: 'telegram', subscribe: 'Подписаться в Telegram', url: 'https://t.me/' + CONTACTS.telegram },
-    { label: 'Instagram', network: 'instagram', subscribe: 'Подписаться в Instagram', url: 'https://www.instagram.com/citrus_astra/' },
-    { label: 'ВКонтакте', network: 'vk', subscribe: 'Подписаться во ВКонтакте', url: 'https://vk.ru/id21835746' },
-    { label: 'YouTube', network: 'youtube', subscribe: 'Подписаться на YouTube', url: encodeURI('https://www.youtube.com/@СергейМуравьев-ш6ш') }
+    { label: 'Telegram', network: 'telegram', subscribe: 'Подписаться в Telegram', url: 'https://social.example/lepestok24/telegram' },
+    { label: 'Instagram', network: 'instagram', subscribe: 'Подписаться в Instagram', url: 'https://social.example/lepestok24/instagram' },
+    { label: 'ВКонтакте', network: 'vk', subscribe: 'Подписаться во ВКонтакте', url: 'https://social.example/lepestok24/vk' },
+    { label: 'YouTube', network: 'youtube', subscribe: 'Подписаться на YouTube', url: 'https://social.example/lepestok24/youtube' }
   ];
 
   /* Кнопки подписки; используются в подвале и на странице благодарности.

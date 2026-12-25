@@ -50,36 +50,34 @@
        photo        путь к фото, например 'img/catalog/B-01.jpg', или null;
        photoAlt     описание фото (необязательно, иначе строится из названия).
 
-     ВАЖНО: значения null означают «данных нет». Они выводятся как
-     «Уточняется» и ничем не заменяются.
-     Распределение по категориям (по шесть букетов) — ПРЕДВАРИТЕЛЬНОЕ,
-     его нужно подтвердить у менеджера. */
+     Учебный демонстрационный ассортимент. Цены, составы и распределение
+     придуманы для проекта и не являются прайсом реальной мастерской. */
   /* BOUQUETS:START */
   const BOUQUETS = [
-    { sku: 'B-01', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-01.jpeg' },
-    { sku: 'B-02', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-02.jpeg' },
-    { sku: 'B-03', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-03.jpeg' },
-    { sku: 'B-04', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-04.jpeg' },
-    { sku: 'B-05', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-05.jpeg' },
-    { sku: 'B-06', category: 'mama', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-06.jpeg' },
-    { sku: 'B-07', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-07.jpeg' },
-    { sku: 'B-08', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-08.jpeg' },
-    { sku: 'B-09', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-09.jpeg' },
-    { sku: 'B-10', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-10.jpeg' },
-    { sku: 'B-11', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-11.jpeg' },
-    { sku: 'B-12', category: 'mono', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-12.jpeg' },
-    { sku: 'B-13', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-13.jpeg' },
-    { sku: 'B-14', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-14.jpeg' },
-    { sku: 'B-15', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-15.jpeg' },
-    { sku: 'B-16', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-16.jpeg' },
-    { sku: 'B-17', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-17.jpeg' },
-    { sku: 'B-18', category: 'author', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-18.jpeg' },
-    { sku: 'B-19', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-19.jpeg' },
-    { sku: 'B-20', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-20.jpeg' },
-    { sku: 'B-21', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-21.jpeg' },
-    { sku: 'B-22', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-22.jpeg' },
-    { sku: 'B-23', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-23.jpeg' },
-    { sku: 'B-24', category: 'baskets', name: null, composition: null, size: null, price: null, colors: [], photo: 'img/catalog/B-24.jpeg' }
+    { sku: 'B-01', category: 'mama', name: 'Тёплое утро', composition: ['5 розовых пионов', '5 белых роз', 'эвкалипт', 'крафт'], size: 'Высота 50 см', price: 2900, colors: ['pink', 'white', 'green'], photo: 'img/catalog/B-01.jpeg' },
+    { sku: 'B-02', category: 'mama', name: 'Нежный знак', composition: ['5 пионовидных роз', '3 эустомы', 'зелень', 'крафт'], size: 'Высота 48 см', price: 3400, colors: ['pink', 'white', 'green'], photo: 'img/catalog/B-02.jpeg' },
+    { sku: 'B-03', category: 'mama', name: 'Персиковый рассвет', composition: ['9 персиковых роз', '3 ветви эвкалипта', 'плёнка'], size: 'Диаметр 34 см', price: 3900, colors: ['orange', 'pink', 'green'], photo: 'img/catalog/B-03.jpeg' },
+    { sku: 'B-04', category: 'mama', name: 'Светлый день', composition: ['7 розовых пионов', '5 белых роз', 'крафт'], size: 'Высота 52 см', price: 4400, colors: ['pink', 'white', 'green'], photo: 'img/catalog/B-04.jpeg' },
+    { sku: 'B-05', category: 'mama', name: 'Обнимая', composition: ['11 кустовых роз', '3 ветви эвкалипта', 'плёнка'], size: 'Диаметр 38 см', price: 4900, colors: ['pink', 'white', 'green'], photo: 'img/catalog/B-05.jpeg' },
+    { sku: 'B-06', category: 'mama', name: 'Самой близкой', composition: ['15 роз', '5 хризантем', 'зелень', 'крафт'], size: 'Высота 55 см', price: 5600, colors: ['pink', 'white', 'green'], photo: 'img/catalog/B-06.jpeg' },
+    { sku: 'B-07', category: 'mono', name: 'Белые хризантемы', composition: ['15 белых хризантем', 'крафт'], size: 'Высота 48 см', price: 2400, colors: ['white'], photo: 'img/catalog/B-07.jpeg' },
+    { sku: 'B-08', category: 'mono', name: 'Фиолетовая эустома', composition: ['11 ветвей фиолетовой эустомы', 'крафт'], size: 'Высота 46 см', price: 2900, colors: ['lilac'], photo: 'img/catalog/B-08.jpeg' },
+    { sku: 'B-09', category: 'mono', name: 'Жёлтые тюльпаны', composition: ['15 жёлтых тюльпанов', 'крафт'], size: 'Высота 42 см', price: 3100, colors: ['yellow'], photo: 'img/catalog/B-09.jpeg' },
+    { sku: 'B-10', category: 'mono', name: 'Оранжевые герберы', composition: ['13 оранжевых гербер', 'крафт'], size: 'Высота 45 см', price: 3300, colors: ['orange'], photo: 'img/catalog/B-10.jpeg' },
+    { sku: 'B-11', category: 'mono', name: 'Белые каллы', composition: ['9 белых калл', 'плёнка'], size: 'Высота 52 см', price: 3500, colors: ['white'], photo: 'img/catalog/B-11.jpeg' },
+    { sku: 'B-12', category: 'mono', name: 'Алые розы', composition: ['15 красных роз', 'крафт'], size: 'Высота 52 см', price: 4200, colors: ['red'], photo: 'img/catalog/B-12.jpeg' },
+    { sku: 'B-13', category: 'author', name: 'Белый сад', composition: ['11 белых роз', 'эвкалипт', 'папоротник'], size: 'Диаметр 38 см', price: 4500, colors: ['white', 'green'], photo: 'img/catalog/B-13.jpeg' },
+    { sku: 'B-14', category: 'author', name: 'Медовый закат', composition: ['7 оранжевых гербер', '5 роз', 'зелень'], size: 'Высота 54 см', price: 4900, colors: ['orange', 'pink', 'green'], photo: 'img/catalog/B-14.jpeg' },
+    { sku: 'B-15', category: 'author', name: 'Розовый шёлк', composition: ['7 роз', '5 пионовидных роз', 'эустома'], size: 'Диаметр 40 см', price: 5400, colors: ['pink', 'white', 'green'], photo: 'img/catalog/B-15.jpeg' },
+    { sku: 'B-16', category: 'author', name: 'Тихий полдень', composition: ['9 роз', '5 хризантем', '3 эустомы', 'эвкалипт'], size: 'Диаметр 42 см', price: 5900, colors: ['pink', 'white', 'green'], photo: 'img/catalog/B-16.jpeg' },
+    { sku: 'B-17', category: 'author', name: 'Рассветный букет', composition: ['11 роз', '5 эустом', 'зелень'], size: 'Высота 52 см', price: 6400, colors: ['pink', 'lilac', 'green'], photo: 'img/catalog/B-17.jpeg' },
+    { sku: 'B-18', category: 'author', name: 'Бархатный вечер', composition: ['15 красных роз', '7 бордовых хризантем', 'эвкалипт'], size: 'Диаметр 45 см', price: 7900, colors: ['red', 'green'], photo: 'img/catalog/B-18.jpeg' },
+    { sku: 'B-19', category: 'baskets', name: 'Корзина «Розовый сад»', composition: ['15 роз', '8 хризантем', 'зелень', 'плетёная корзина'], size: 'Корзина 30 см', price: 5900, colors: ['pink', 'white', 'green'], photo: 'img/catalog/B-19.jpeg' },
+    { sku: 'B-20', category: 'baskets', name: 'Белая гортензия', composition: ['7 белых гортензий', 'декоративная чаша'], size: 'Композиция 32 см', price: 6500, colors: ['white', 'green'], photo: 'img/catalog/B-20.jpeg' },
+    { sku: 'B-21', category: 'baskets', name: 'Солнечная корзина', composition: ['9 подсолнухов', '7 ромашек', 'плетёная корзина'], size: 'Корзина 35 см', price: 7100, colors: ['yellow', 'white', 'green'], photo: 'img/catalog/B-21.jpeg' },
+    { sku: 'B-22', category: 'baskets', name: 'Пионы в корзине', composition: ['13 розовых пионов', 'плетёная корзина'], size: 'Корзина 34 см', price: 7800, colors: ['pink', 'green'], photo: 'img/catalog/B-22.jpeg' },
+    { sku: 'B-23', category: 'baskets', name: 'Осеннее солнце', composition: ['11 оранжевых роз', '9 гербер', 'корзина'], size: 'Корзина 38 см', price: 8900, colors: ['orange', 'pink', 'green'], photo: 'img/catalog/B-23.jpeg' },
+    { sku: 'B-24', category: 'baskets', name: 'Белая благодарность', composition: ['17 белых роз', 'эвкалипт', 'корзина'], size: 'Корзина 40 см', price: 10900, colors: ['white', 'green'], photo: 'img/catalog/B-24.jpeg' }
   ];
   /* BOUQUETS:END */
 
@@ -348,8 +346,8 @@
   function reportView(b) {
     document.dispatchEvent(new CustomEvent('lepestok:view_item', {
       detail: {
-        items: [{ item_id: b.sku, item_name: bouquetName(b) }],
-        value: hasPrice(b) ? b.price : undefined
+        items: [{ item_id: b.sku, item_name: bouquetName(b), price: b.price }],
+        value: b.price
       }
     }));
   }
@@ -357,8 +355,8 @@
   function reportSelect(b) {
     document.dispatchEvent(new CustomEvent('lepestok:select_item', {
       detail: {
-        items: [{ item_id: b.sku, item_name: bouquetName(b) }],
-        value: hasPrice(b) ? b.price : undefined
+        items: [{ item_id: b.sku, item_name: bouquetName(b), price: b.price }],
+        value: b.price
       }
     }));
   }
