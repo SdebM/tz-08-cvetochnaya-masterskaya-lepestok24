@@ -289,7 +289,7 @@
         })
         .catch(function (error) {
           if (error.message === 'endpoint-not-configured') {
-            showStatus(form, 'pending', 'Данные заполнены верно, но приём заявок на сайте пока не подключён. Заказ не отправлен. Чтобы оформить его сейчас, позвоните нам или напишите в Telegram или WhatsApp: контакты ниже.');
+            showStatus(form, 'pending', 'Данные заполнены верно, но отправка заказов в учебном макете не настроена. Заказ не отправлен. Чтобы включить отправку, подключите веб-приложение Apps Script к форме.');
           } else {
             showStatus(form, 'error', 'Не удалось отправить заказ. Попробуйте ещё раз позже или свяжитесь с нами по контактам ниже.');
             document.dispatchEvent(new CustomEvent('lepestok:form_error', {
