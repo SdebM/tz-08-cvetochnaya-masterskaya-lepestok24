@@ -13,11 +13,11 @@
    Правило можно добавлять и убирать у поля на лету.
 
    ПРИЁМНИК: Google-таблица через Apps Script (код и инструкция —
-   docs/google-sheets.md). Чтобы подключить: задайте адрес веб-приложения
-   в window.LEPESTOK_CONFIG.endpoint до загрузки form.js. Приёмник должен
-   ответить JSON {"ok": true}; только после этого посетитель попадает на
-   thanks.html. Без адреса форма проверяет данные, ничего не отправляет
-   и честно сообщает об этом.
+   docs/google-sheets.md). По умолчанию используется ранее заданный URL
+   веб-приложения; его можно переопределить в window.LEPESTOK_CONFIG.endpoint
+   до загрузки form.js. Приёмник должен ответить JSON {"ok": true}; только
+   после этого посетитель попадает на thanks.html. Без адреса форма проверяет
+   данные, ничего не отправляет и сообщает об этом.
 
    Зависимости формы заказа (подключаются раньше form.js):
    catalog.js (LepestokCatalog), builder.js (LepestokBuilder),
@@ -27,7 +27,7 @@
   'use strict';
 
   var config = window.LEPESTOK_CONFIG || {};
-  var ENDPOINT = config.endpoint || '';
+  var ENDPOINT = config.endpoint || 'https://script.google.com/macros/s/AKfycbzmd5wPc2awkwLHlZGoCPMZHnrrnjqpRgUKv7zjK3QPBnXF5FTrHXo812nWAYuFG2qwaw/exec';
   var RULE_SELECTOR = '[data-rule]';
   var ORDER_NUMBER = /^[A-Za-z0-9][A-Za-z0-9_-]{3,63}$/;
   var CONFIRMED_KEY = 'lepestok_confirmed';
