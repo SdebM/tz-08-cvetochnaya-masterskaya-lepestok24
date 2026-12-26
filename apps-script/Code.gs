@@ -11,7 +11,7 @@ var HEADERS = [
   'utm_campaign', 'utm_content', 'status'
 ];
 var ZONES = ['center', 'north', 'south', 'suburb', 'pickup'];
-var STATUSES = ['new', 'confirmed', 'paid', 'delivered', 'cancelled'];
+var STATUSES = ['новый', 'подтверждён', 'оплачен', 'доставлен', 'отменён'];
 
 function setupOrdersSheet() {
   var spreadsheet = openOrdersSpreadsheet_();
@@ -56,7 +56,7 @@ function doPost(event) {
       payload.delivery_zone, safeText_(payload.utm_source, 'direct'),
       safeText_(payload.utm_medium, 'none'),
       safeText_(payload.utm_campaign, 'not_set'),
-      safeText_(payload.utm_content, 'not_set'), 'new'
+      safeText_(payload.utm_content, 'not_set'), 'новый'
     ]);
     return response_({ ok: true, order_id: payload.request_id });
   } catch (error) {
