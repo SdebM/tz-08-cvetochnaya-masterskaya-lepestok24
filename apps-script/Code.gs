@@ -24,16 +24,9 @@ function setupOrdersSheet() {
   sheet.getRange('H2:H').setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(ZONES, true).setAllowInvalid(false).build()
   );
-  var requiredRange = sheet.getRange('A2:M1000');
-  var rules = [
-    SpreadsheetApp.newConditionalFormatRule()
-      .whenFormulaSatisfied('=COUNTIF($A$2:$A,$A2)>1')
-      .setBackground('#FCE8E6').setRanges([sheet.getRange('A2:A1000')]).build(),
-    SpreadsheetApp.newConditionalFormatRule()
-      .whenFormulaSatisfied('=OR($A2="",$C2="",$D2="",$F2="",$G2="",$H2="")')
-      .setBackground('#FFF2CC').setRanges([requiredRange]).build()
-  ];
-  sheet.setConditionalFormatRules(rules);
+  // Не задаём условное форматирование диапазонам листа: Google Sheets
+  // запрещает некоторые операции с ячейками столбцов таблицы, которым
+  // назначен тип. Проверки обязательных полей выполняются в validatePayload_().
   sheet.autoResizeColumns(1, HEADERS.length);
   return 'Лист leads подготовлен';
 }
