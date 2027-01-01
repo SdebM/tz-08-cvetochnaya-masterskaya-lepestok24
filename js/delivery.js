@@ -124,6 +124,20 @@
 
     if (orderLink) {
       const params = new URLSearchParams();
+      const currentParams = new URLSearchParams(location.search);
+      let hasVisibleUTM = false;
+      currentParams.forEach((value, key) => {
+        if (key.startsWith('utm_')) {
+          params.set(key, value);
+          hasVisibleUTM = true;
+        }
+      });
+      if (!hasVisibleUTM && window.LepestokUTM) {
+        const savedUTM = window.LepestokUTM.read();
+        ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach((key) => {
+          if (savedUTM[key]) params.set(key, savedUTM[key]);
+        });
+      }
       params.set('zone', isPickup ? PICKUP.id : calcZone.value);
       if (r.bouquet && !lockedSum) params.set('sum', String(r.bouquet));
       if (!isPickup && !calcZone.value) params.delete('zone');
@@ -140,3 +154,74 @@
         }));
       }, 600);
     }
+  }
+
+  if (calcMethod && calcZone && calcSum) {
+    calcZone.insertAdjacentHTML('beforeend', zoneOptions(true));
+
+    /* Выбор зоны и суммы запоминается: калькулятор и форма заказа читают одно и то же. */
+    const remember = () => {
+      if (!Order) return;
+      const patch = { zone: calcMethod.value === 'pickup' ? PICKUP.id : (calcZone.value || null) };
+      if (!lockedSum) patch.sum = toSum(calcSum.value) || null;
+      Order.update(patch);
+    };
+
+    calcSum.addEventListener('input', () => {
+      /* Только цифры: минус, буквы и знаки отбрасываются. */
+      const raw = calcSum.value;
+      const digits = raw.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+      calcSum.value = digits;
+      calcSumError.textContent = raw !== digits && raw !== ''
+        ? 'Укажите сумму целым числом, без знаков.' : '';
+      renderCalc();
+      remember();
+    });
+    calcMethod.addEventListener('change', () => { renderCalc(); remember(); });
+    calcZone.addEventListener('change', () => { renderCalc(); remember(); });
+  }
+
+  /* Таблица зон и список интервалов */
+  const zonesHost = document.getElementById('zones-list');
+  if (zonesHost) {
+    zonesHost.innerHTML = ZONES.map((z) => (
+      '<li><span>' + z.label + '</span><strong>' + formatPrice(z.price) + '</strong></li>'
+    )).join('') + '<li><span>Самовывоз</span><strong>Бесплатно</strong></li>';
+  }
+
+  const freeHost = document.getElementById('free-from');
+  if (freeHost) freeHost.textContent = formatPrice(FREE_FROM);
+
+  const slotsHost = document.getElementById('slots-list');
+  if (slotsHost) {
+    slotsHost.innerHTML = SLOTS.map((s) => '<li>' + s.label + '</li>').join('');
+  }
+
+  /* Выбор, сделанный ранее (каталог, конструктор, форма заказа), подставляется
+     в калькулятор. Вызывается и при возврате по истории из кэша браузера. */
+  function restore() {
+    if (!calcSum || !calcMethod || !calcZone) return;
+    const draft = Order ? Order.load() : {};
+
+    lockedSum = toSum(draft.price);
+    const known = lockedSum || toSum(draft.sum);
+    if (lockedSum || calcSum.value === '' || toSum(calcSum.value) !== known) {
+      calcSum.value = known ? String(known) : '';
+    }
+    calcSum.readOnly = Boolean(lockedSum);
+    if (calcLock) calcLock.hidden = !lockedSum;
+
+    if (draft.zone === 'pickup') {
+      calcMethod.value = 'pickup';
+    } else {
+      calcMethod.value = 'delivery';
+      calcZone.value = ZONES.some((z) => z.id === draft.zone) ? draft.zone : '';
+    }
+    renderCalc();
+  }
+
+  restore();
+  window.addEventListener('pageshow', (event) => { if (event.persisted) restore(); });
+
+  window.LepestokDelivery = { calcDelivery, ZONES, PICKUP, SLOTS, FREE_FROM };
+})();
