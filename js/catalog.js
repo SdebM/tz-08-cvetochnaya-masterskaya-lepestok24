@@ -272,6 +272,9 @@
   /* Адрес страницы отражает фильтры: ссылкой можно поделиться. */
   function syncUrl(price) {
     const params = new URLSearchParams();
+    new URLSearchParams(location.search).forEach((value, key) => {
+      if (key.startsWith('utm_')) params.set(key, value);
+    });
     if (state.category !== 'all') params.set('category', state.category);
     if (price.min !== null) params.set('price_min', String(price.min));
     if (price.max !== null) params.set('price_max', String(price.max));
@@ -279,7 +282,7 @@
 
     const query = params.toString();
     try {
-      history.replaceState(null, '', location.pathname + (query ? '?' + query : ''));
+      history.replaceState(history.state, '', location.pathname + (query ? '?' + query : '') + location.hash);
     } catch (error) {
       /* Некоторые браузеры запрещают менять адрес у локальных файлов. */
     }

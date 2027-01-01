@@ -78,6 +78,18 @@
         var inferred = inferAttribution(params);
         if (inferred && (document.referrer || !hasSessionAttribution())) {
           found = inferred;
+          /* Показываем метки внешнего перехода в адресе. Это особенно
+             полезно для коротких ссылок, которые сами не добавляют UTM. */
+          if (document.referrer) {
+            UTM_FIELDS.forEach(function (key) {
+              if (inferred[key]) params.set(key, inferred[key]);
+            });
+            var visibleQuery = params.toString();
+            try {
+              history.replaceState(history.state, '', location.pathname +
+                (visibleQuery ? '?' + visibleQuery : '') + location.hash);
+            } catch (error) { /* адрес может быть недоступен для изменения */ }
+          }
         }
       }
       if (hasExplicitUTM || found.utm_source || found.utm_medium || found.utm_campaign || found.utm_content) saveUTM(found);
