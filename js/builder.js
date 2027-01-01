@@ -1,10 +1,10 @@
 /* ==========================================================
    Лепесток 24 — конструктор букета
 
-   1. Данные: цветы, зелень и упаковка (цены из ТЗ, раздел 2).
-   2. Расчёт: calc() — единственное место, где считается цена.
-   3. Передача: serialize() / toQuery() / fromQuery().
-   4. Страница builder.html: интерфейс.
+1. Данные: цветы, зелень и упаковка (цены из ТЗ, раздел 2).
+2. Расчёт: calc() — единственное место, где считается цена.
+3. Передача: serialize() / toQuery() / fromQuery().
+4. Страница builder.html: интерфейс.
    Форму заказа (contacts.html) обслуживает form.js: он читает
    собранный букет через window.LepestokBuilder.
 
@@ -40,7 +40,7 @@
   ];
 
   /* ---------- 2. Расчёт ---------- */
-  const formatPrice = (n) => n.toLocaleString('ru-RU').replace(/\s/g, ' ') + ' ₽';
+  const formatPrice = (n) => n.toLocaleString('ru-RU').replace(/\s/g, '\u00A0') + '\u00A0₽';
 
   /* Любое значение превращается в целое число не меньше нуля. */
   function toCount(value) {
@@ -97,7 +97,7 @@
   }
 
   /* ---------- 3. Передача в форму заказа ---------- */
-  /* Структура результата: её же получит будущий приёмник заявок. */
+  /* Структура результата: её же получит приёмник заявок. */
   function serialize(state) {
     const r = calc(state);
     return {
@@ -249,7 +249,7 @@
       summary.innerHTML = rows.join('');
     }
 
-    function render(notice) {
+    function render(notice, track = true) {
       const r = calc(state);
 
       inputs().forEach((input) => {
@@ -275,7 +275,7 @@
       remember();
 
       clearTimeout(buildTimer);
-      if (r.stems > 0) {
+      if (track && r.stems > 0) {
         buildTimer = setTimeout(() => {
           document.dispatchEvent(new CustomEvent('lepestok:bouquet_build', {
             detail: { stems_count: r.stems, wrap_type: r.wrap ? r.wrap.id : '', total_price: r.total }
@@ -285,12 +285,24 @@
     }
 
     /* Запоминает выбор и показывает его в адресе страницы (без новой записи
-       истории): так «Назад» и «Вперёд» возвращают тот же состав. */
+       истории), сохраняя UTM-метки и якорь в адресной строке. */
     function remember() {
-      const query = hasChoice() ? toQuery(state) : '';
-      if (Order) Order.update({ builder: query || null });
+      const builderQuery = hasChoice() ? toQuery(state) : '';
+      if (Order) Order.update({ builder: builderQuery || null });
+
+      const params = new URLSearchParams();
+      new URLSearchParams(location.search).forEach((value, key) => {
+        if (key.startsWith('utm_')) params.set(key, value);
+      });
+      if (builderQuery) {
+        new URLSearchParams(builderQuery).forEach((value, key) => {
+          params.set(key, value);
+        });
+      }
+
+      const query = params.toString();
       try {
-        history.replaceState(history.state, '', location.pathname + (query ? '?' + query : ''));
+        history.replaceState(history.state, '', location.pathname + (query ? '?' + query : '') + location.hash);
       } catch (error) { /* адрес не меняется, например, у локальных файлов */ }
     }
 
@@ -301,11 +313,11 @@
       const digits = input.value.replace(/\D/g, '');
       const limited = setQty(input.getAttribute('data-id'), digits);
       input.value = digits === '' ? '' : String(toCount(state.stems[input.getAttribute('data-id')]));
-      render(limited ? 'В букете не больше ' + MAX_STEMS + ' стеблей: значение уменьшено.' : '');
+      render(limited ? 'В букете не больше ' + MAX_STEMS + ' стебля: значение уменьшено.' : '');
     });
 
     flowersHost.addEventListener('focusout', (event) => {
-      if (event.target.classList.contains('stepper__input')) render();
+      if (event.target.classList.contains('stepper__input')) render('', false);
     });
 
     flowersHost.addEventListener('click', (event) => {
@@ -314,7 +326,7 @@
       const id = button.getAttribute('data-id');
       const step = Number(button.getAttribute('data-step'));
       const limited = setQty(id, toCount(state.stems[id]) + step);
-      render(limited ? 'В букете не больше ' + MAX_STEMS + ' стеблей.' : '');
+      render(limited ? 'В букете не больше ' + MAX_STEMS + ' стебля.' : '');
     });
 
     green.addEventListener('change', () => { state.greenery = green.checked; render(); });
@@ -322,21 +334,23 @@
       if (event.target.name === 'wrap') { state.wrap = event.target.value; render(); }
     });
 
-    resetButton.addEventListener('click', () => {
-      state = emptyState();
-      /* Сброшенный состав не должен остаться в заказе. */
-      if (Order) {
-        const saved = Order.load();
-        if (saved.item === SKU) Order.update({ item: null, custom: null, price: null });
-      }
-      render('Выбор сброшен.');
-    });
+    if (resetButton) {
+      resetButton.addEventListener('click', () => {
+        state = emptyState();
+        /* Сброшенный состав не должен остаться в заказе. */
+        if (Order) {
+          const saved = Order.load();
+          if (saved.item === SKU) Order.update({ item: null, custom: null, price: null });
+        }
+        render('Выбор сброшен.', false);
+      });
+    }
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const r = calc(state);
       if (!r.valid) {
-        render();
+        render('', false);
         const target = r.stems < MIN_STEMS || r.stems > MAX_STEMS ? inputs()[0] : wrapRadios()[0];
         target.focus();
         return;
@@ -347,12 +361,12 @@
       location.href = 'contacts.html?' + toQuery(state) + '#order';
     });
 
-    render();
+    render('', false);
 
     window.addEventListener('pageshow', (event) => {
       if (!event.persisted) return;
       state = fromQuery(location.search, true) || emptyState();
-      render();
+      render('', false);
     });
   }
 

@@ -1,13 +1,13 @@
 /* ==========================================================
    Лепесток 24 — доставка
 
-   1. Данные: зоны и стоимость, порог бесплатной доставки,
+1. Данные: зоны и стоимость, порог бесплатной доставки,
       временные интервалы (ТЗ, раздел 2).
-   2. Расчёт: calcDelivery() — единственное место, где считается
+2. Расчёт: calcDelivery() — единственное место, где считается
       стоимость доставки.
-   3. Калькулятор, таблица зон и список интервалов выводятся из
+3. Калькулятор, таблица зон и список интервалов выводятся из
       этих данных; цены в разметке не дублируются.
-   4. Переход к оформлению: ссылка «Оформить заказ» передаёт способ,
+4. Переход к оформлению: ссылка «Оформить заказ» передаёт способ,
       зону и сумму в форму заказа (contacts.html), а сумма букета,
       выбранного ранее, подставляется в калькулятор. Выбор хранится в
       общем хранилище window.LepestokOrder (main.js).
@@ -47,7 +47,7 @@
     });
   }
 
-  const formatPrice = (n) => n.toLocaleString('ru-RU').replace(/\s/g, ' ') + ' ₽';
+  const formatPrice = (n) => n.toLocaleString('ru-RU').replace(/\s/g, '\u00A0') + '\u00A0₽';
   const toSum = (value) => {
     const n = Math.floor(Number(String(value).replace(/\D/g, '')));
     return Number.isFinite(n) && n > 0 ? n : 0;
@@ -109,7 +109,7 @@
     '<option value="' + z.id + '">' + z.label + (withPrice ? ' — ' + formatPrice(z.price) : '') + '</option>'
   )).join('');
 
-  function renderCalc() {
+  function renderCalc(track = true) {
     if (!calcMethod || !calcZone || !calcSum || !outTotal) return;
 
     const isPickup = calcMethod.value === 'pickup';
@@ -132,81 +132,11 @@
     }
 
     clearTimeout(calcTimer);
-    if (r.delivery !== null) {
+    const zoneValue = isPickup ? PICKUP.id : calcZone.value;
+    if (track && r.delivery !== null && zoneValue) {
       calcTimer = setTimeout(() => {
         document.dispatchEvent(new CustomEvent('lepestok:delivery_calc', {
-          detail: { delivery_zone: isPickup ? PICKUP.id : calcZone.value, delivery_price: r.delivery }
+          detail: { delivery_zone: zoneValue, delivery_price: r.delivery }
         }));
       }, 600);
     }
-  }
-
-  if (calcMethod && calcZone && calcSum) {
-    calcZone.insertAdjacentHTML('beforeend', zoneOptions(true));
-
-    /* Выбор зоны и суммы запоминается: калькулятор и форма заказа читают одно и то же. */
-    const remember = () => {
-      if (!Order) return;
-      const patch = { zone: calcMethod.value === 'pickup' ? PICKUP.id : (calcZone.value || null) };
-      if (!lockedSum) patch.sum = toSum(calcSum.value) || null;
-      Order.update(patch);
-    };
-
-    calcSum.addEventListener('input', () => {
-      /* Только цифры: минус, буквы и знаки отбрасываются. */
-      const raw = calcSum.value;
-      const digits = raw.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
-      calcSum.value = digits;
-      calcSumError.textContent = raw !== digits && raw !== ''
-        ? 'Укажите сумму целым числом, без знаков.' : '';
-      renderCalc();
-      remember();
-    });
-    calcMethod.addEventListener('change', () => { renderCalc(); remember(); });
-    calcZone.addEventListener('change', () => { renderCalc(); remember(); });
-  }
-
-  /* Таблица зон и список интервалов */
-  const zonesHost = document.getElementById('zones-list');
-  if (zonesHost) {
-    zonesHost.innerHTML = ZONES.map((z) => (
-      '<li><span>' + z.label + '</span><strong>' + formatPrice(z.price) + '</strong></li>'
-    )).join('') + '<li><span>Самовывоз</span><strong>Бесплатно</strong></li>';
-  }
-
-  const freeHost = document.getElementById('free-from');
-  if (freeHost) freeHost.textContent = formatPrice(FREE_FROM);
-
-  const slotsHost = document.getElementById('slots-list');
-  if (slotsHost) {
-    slotsHost.innerHTML = SLOTS.map((s) => '<li>' + s.label + '</li>').join('');
-  }
-
-  /* Выбор, сделанный ранее (каталог, конструктор, форма заказа), подставляется
-     в калькулятор. Вызывается и при возврате по истории из кэша браузера. */
-  function restore() {
-    if (!calcSum || !calcMethod || !calcZone) return;
-    const draft = Order ? Order.load() : {};
-
-    lockedSum = toSum(draft.price);
-    const known = lockedSum || toSum(draft.sum);
-    if (lockedSum || calcSum.value === '' || toSum(calcSum.value) !== known) {
-      calcSum.value = known ? String(known) : '';
-    }
-    calcSum.readOnly = Boolean(lockedSum);
-    if (calcLock) calcLock.hidden = !lockedSum;
-
-    if (draft.zone === 'pickup') {
-      calcMethod.value = 'pickup';
-    } else {
-      calcMethod.value = 'delivery';
-      calcZone.value = ZONES.some((z) => z.id === draft.zone) ? draft.zone : '';
-    }
-    renderCalc();
-  }
-
-  restore();
-  window.addEventListener('pageshow', (event) => { if (event.persisted) restore(); });
-
-  window.LepestokDelivery = { calcDelivery, ZONES, PICKUP, SLOTS, FREE_FROM };
-})();

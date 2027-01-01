@@ -1,10 +1,10 @@
 /* ==========================================================
    Лепесток 24 — форма заказа: проверка, данные, отправка
 
-   1. Правила проверки полей.
-   2. Состояния формы и отправка (приёмник пока не подключён).
-   3. Форма заказа на contacts.html: букет, доставка, итог.
-   4. Страница благодарности thanks.html: номер заказа.
+1. Правила проверки полей.
+2. Состояния формы и отправка через Apps Script.
+3. Форма заказа на contacts.html: букет, доставка, итог.
+4. Страница благодарности thanks.html: номер заказа.
 
    Форма: <form data-form="имя-формы" novalidate>
    Поля с правилами: data-rule="required|phone|email|futuredate|minlength:N"
@@ -247,6 +247,12 @@
       var check = extraChecks[form.getAttribute('data-form')];
       var problem = check ? check() : '';
 
+      if (problem) {
+        document.dispatchEvent(new CustomEvent('lepestok:form_error', {
+          detail: { field_name: 'item_id', error_type: 'required' }
+        }));
+      }
+
       if (firstInvalid || problem) {
         showStatus(form, 'invalid', problem || 'Проверьте выделенные поля и попробуйте снова.');
         if (firstInvalid) firstInvalid.focus();
@@ -281,6 +287,7 @@
              заявки request_id, который форма создала сама (ТЗ, раздел 6). */
           var number = answer && typeof answer.order_id === 'string' && ORDER_NUMBER.test(answer.order_id)
             ? answer.order_id : payload.request_id;
+          form.removeAttribute('data-request-id');
           try {
             sessionStorage.setItem(CONFIRMED_KEY, number);
             if (window.LepestokOrder) window.LepestokOrder.clear();
@@ -288,6 +295,7 @@
           location.href = 'thanks.html?order=' + encodeURIComponent(number);
         })
         .catch(function (error) {
+          if (submitButton) submitButton.disabled = false;
           if (error.message === 'endpoint-not-configured') {
             showStatus(form, 'pending', 'Данные заполнены верно, но отправка заказов в учебном макете не настроена. Заказ не отправлен. Чтобы включить отправку, подключите веб-приложение Apps Script к форме.');
           } else {
@@ -296,10 +304,14 @@
               detail: { field_name: '', error_type: 'server' }
             }));
           }
-        })
-        .then(function () {
-          if (submitButton) submitButton.disabled = false;
         });
+    });
+
+    /* При возврате из кэша браузера («Назад») разблокируем кнопку отправки. */
+    window.addEventListener('pageshow', function (event) {
+      if (!event.persisted) return;
+      var submitButton = form.querySelector('[type="submit"]');
+      if (submitButton) submitButton.disabled = false;
     });
 
     /* Любое изменение данных снимает прежнее сообщение о состоянии. */
@@ -322,7 +334,7 @@
   }
 
   function money(n) {
-    return n.toLocaleString('ru-RU').replace(/\s/g, ' ') + ' ₽';
+    return n.toLocaleString('ru-RU').replace(/\s/g, '\u00A0') + '\u00A0₽';
   }
 
   function initOrderForm(form) {
@@ -423,7 +435,10 @@
       change: el('os-change')
     };
 
-    function setHidden(id, value) { el(id).value = value === null || value === undefined ? '' : String(value); }
+    function setHidden(id, value) {
+      var node = el(id);
+      if (node) node.value = value === null || value === undefined ? '' : String(value);
+    }
 
     /* Пересчёт сводки и скрытых полей. */
     function render() {
@@ -471,9 +486,13 @@
       syncUrl(bouquet, priceOwn);
     }
 
-    /* Приводит адрес страницы к текущему выбору без новой записи в истории. */
+    /* Приводит адрес страницы к текущему выбору без новой записи в истории,
+       сохраняя UTM-метки в адресной строке. */
     function syncUrl(bouquet, priceOwn) {
       var params = new URLSearchParams();
+      new URLSearchParams(location.search).forEach(function (value, key) {
+        if (key.indexOf('utm_') === 0) params.set(key, value);
+      });
       if (bouquet && bouquet.sku === Builder.SKU && draft.custom) {
         new URLSearchParams(draft.custom).forEach(function (value, key) { params.set(key, value); });
       } else if (bouquet) {
